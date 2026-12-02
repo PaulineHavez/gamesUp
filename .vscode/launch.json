@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-GamesUpApplication<gamesUP>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.gamesUP.gamesUP.GamesUpApplication",
+      "projectName": "gamesUP",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}
