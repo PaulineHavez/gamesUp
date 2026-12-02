@@ -1,0 +1,30 @@
+# Environnements virtuels
+.venv/
+venv/
+env/
+.venv-*/
+
+# Fichiers compilés Python
+__pycache__/
+*.py[cod]
+
+# Builds / paquets
+build/
+dist/
+*.egg-info/
+
+# Tests et outils
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets / config locale
+.env
+.env.*
+!.env.example
+
+# Éditeurs / OS
+.idea/
+.DS_Store
