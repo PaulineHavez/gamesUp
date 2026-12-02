@@ -1,0 +1,4 @@
+# VS Code: only share the common config
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
