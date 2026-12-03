@@ -57,9 +57,13 @@ public class UserController {
         return ResponseEntity.ok(userService.update(id, request));
     }
 
+    /**
+     * Does not remove the user: their personal data is anonymized and
+     * their commands and notes are kept. Answers 204 like a deletion.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        userService.delete(id);
+        userService.anonymize(id);
         return ResponseEntity.noContent().build();
     }
 }
