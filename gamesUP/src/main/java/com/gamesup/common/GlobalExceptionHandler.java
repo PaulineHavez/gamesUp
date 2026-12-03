@@ -23,13 +23,13 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    public ProblemDetail handleNotFound(ResourceNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
     @ExceptionHandler(ResourceConflictException.class)
-    public ProblemDetail handleConflict(ResourceConflictException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    public ProblemDetail handleConflict(ResourceConflictException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     /**
@@ -37,18 +37,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * e.g. {"email": "must be a well-formed email address"}.
      */
     @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
-        for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+        for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
             // A field can break several constraints: join their messages
             errors.merge(fieldError.getField(), fieldError.getDefaultMessage(),
                     (first, second) -> first + "; " + second);
         }
 
-        ProblemDetail problemDetail = ex.getBody();
+        ProblemDetail problemDetail = exception.getBody();
         problemDetail.setDetail("Validation failed");
         problemDetail.setProperty("errors", errors);
-        return handleExceptionInternal(ex, problemDetail, headers, status, request);
+        return handleExceptionInternal(exception, problemDetail, headers, status, request);
     }
 }
