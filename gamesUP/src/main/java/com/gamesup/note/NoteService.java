@@ -60,7 +60,9 @@ public class NoteService {
     public NoteResponse update(String id, UpdateNoteRequest request) {
         Note note = findNoteOrThrow(id);
         noteMapper.updateEntity(note, request);
-        return noteMapper.toResponse(noteRepository.saveAndFlush(note));
+        // Managed entity: dirty checking writes the changes, flush so updatedAt is in the response
+        noteRepository.flush();
+        return noteMapper.toResponse(note);
     }
 
     @Transactional

@@ -286,12 +286,12 @@ class EditionServiceTest {
         when(editionRepository.findById(EDITION_ID)).thenReturn(Optional.of(edition));
         when(editionRepository.existsByEan(newEan)).thenReturn(false);
         when(publisherService.findPublisherOrThrow(newPublisherId)).thenReturn(newPublisher);
-        when(editionRepository.saveAndFlush(edition)).thenReturn(edition);
 
         // Act
         EditionResponse result = editionService.update(EDITION_ID, request);
 
         // Assert
+        verify(editionRepository).flush();
         assertThat(result.language()).isEqualTo("English");
         assertThat(result.price()).isEqualByComparingTo("44.90");
         assertThat(result.priceUnit()).isEqualTo(PriceUnit.DOLLARS);
@@ -307,12 +307,12 @@ class EditionServiceTest {
         UpdateEditionRequest request = new UpdateEditionRequest(null, null, null, null, null);
         Edition edition = createEdition();
         when(editionRepository.findById(EDITION_ID)).thenReturn(Optional.of(edition));
-        when(editionRepository.saveAndFlush(edition)).thenReturn(edition);
 
         // Act
         EditionResponse result = editionService.update(EDITION_ID, request);
 
         // Assert
+        verify(editionRepository).flush();
         assertThat(result).isEqualTo(new EditionResponse(EDITION_ID, EDITION_LANGUAGE, EDITION_PRICE, PriceUnit.EUROS, EDITION_EAN,
                 GAME_ID, PUBLISHER_ID, FIXED_DATE, FIXED_DATE));
         verify(editionRepository, never()).existsByEan(anyString());
@@ -325,12 +325,12 @@ class EditionServiceTest {
         UpdateEditionRequest request = new UpdateEditionRequest(null, null, null, EDITION_EAN, null);
         Edition edition = createEdition();
         when(editionRepository.findById(EDITION_ID)).thenReturn(Optional.of(edition));
-        when(editionRepository.saveAndFlush(edition)).thenReturn(edition);
 
         // Act
         EditionResponse result = editionService.update(EDITION_ID, request);
 
         // Assert
+        verify(editionRepository).flush();
         assertThat(result.ean()).isEqualTo(EDITION_EAN);
         verify(editionRepository, never()).existsByEan(anyString());
     }
@@ -350,6 +350,7 @@ class EditionServiceTest {
                 .hasMessageContaining(takenEan);
         assertThat(edition.getEan()).isEqualTo(EDITION_EAN);
         assertThat(edition.getLanguage()).isEqualTo(EDITION_LANGUAGE);
+        verify(editionRepository, never()).flush();
     }
 
     @Test
@@ -367,6 +368,7 @@ class EditionServiceTest {
                 .isInstanceOf(PublisherNotFoundException.class);
         assertThat(edition.getLanguage()).isEqualTo(EDITION_LANGUAGE);
         assertThat(edition.getPublisher().getId()).isEqualTo(PUBLISHER_ID);
+        verify(editionRepository, never()).flush();
     }
 
     @Test

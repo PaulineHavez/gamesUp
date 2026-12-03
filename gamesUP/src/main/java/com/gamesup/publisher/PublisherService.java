@@ -58,7 +58,9 @@ public class PublisherService {
             ensureSiretNumberAvailable(request.siretNumber());
         }
         publisherMapper.updateEntity(publisher, request);
-        return publisherMapper.toResponse(publisherRepository.saveAndFlush(publisher));
+        // Managed entity: dirty checking writes the changes, flush so updatedAt is in the response
+        publisherRepository.flush();
+        return publisherMapper.toResponse(publisher);
     }
 
     /**

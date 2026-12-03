@@ -62,7 +62,9 @@ public class GameService {
                 ? categoryService.findCategoryOrThrow(request.categoryId())
                 : null;
         gameMapper.updateEntity(game, request, category);
-        return gameMapper.toResponse(gameRepository.saveAndFlush(game));
+        // Managed entity: dirty checking writes the changes, flush so updatedAt is in the response
+        gameRepository.flush();
+        return gameMapper.toResponse(game);
     }
 
     /**

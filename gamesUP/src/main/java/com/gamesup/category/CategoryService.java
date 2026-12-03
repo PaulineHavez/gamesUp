@@ -53,7 +53,9 @@ public class CategoryService {
             ensureNameAvailable(request.name());
         }
         categoryMapper.updateEntity(category, request);
-        return categoryMapper.toResponse(categoryRepository.saveAndFlush(category));
+        // Managed entity: dirty checking writes the changes, flush so updatedAt is in the response
+        categoryRepository.flush();
+        return categoryMapper.toResponse(category);
     }
 
     /**

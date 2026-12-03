@@ -157,12 +157,12 @@ class UserServiceTest {
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(newEmail)).thenReturn(false);
-        when(userRepository.saveAndFlush(user)).thenReturn(user);
 
         // Act
         UserResponse result = userService.update(USER_ID, request);
 
         // Assert
+        verify(userRepository).flush();
         assertThat(user.getPassword()).isEqualTo("newPassword1");
         assertThat(result.firstName()).isEqualTo("Updated");
         assertThat(result.email()).isEqualTo(newEmail);
@@ -176,12 +176,12 @@ class UserServiceTest {
         UpdateUserRequest request = new UpdateUserRequest(null, null, USER_EMAIL, null, null, null);
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(userRepository.saveAndFlush(user)).thenReturn(user);
 
         // Act
         UserResponse result = userService.update(USER_ID, request);
 
         // Assert
+        verify(userRepository).flush();
         assertThat(result.email()).isEqualTo(USER_EMAIL);
         verify(userRepository, never()).existsByEmail(anyString());
     }
@@ -192,12 +192,12 @@ class UserServiceTest {
         UpdateUserRequest request = new UpdateUserRequest(null, null, null, null, null, "0611111111");
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(userRepository.saveAndFlush(user)).thenReturn(user);
 
         // Act
         UserResponse result = userService.update(USER_ID, request);
 
         // Assert
+        verify(userRepository).flush();
         assertThat(user.getPassword()).isEqualTo(USER_PASSWORD);
         assertThat(result.phone()).isEqualTo("0611111111");
         verify(userRepository, never()).existsByEmail(anyString());
@@ -218,6 +218,7 @@ class UserServiceTest {
                 .hasMessageContaining(takenEmail);
         assertThat(user.getEmail()).isEqualTo(USER_EMAIL);
         assertThat(user.getFirstName()).isEqualTo("Jean");
+        verify(userRepository, never()).flush();
     }
 
     @Test

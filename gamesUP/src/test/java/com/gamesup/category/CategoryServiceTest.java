@@ -157,12 +157,12 @@ class CategoryServiceTest {
         Category category = createCategory();
         when(categoryRepository.findById(CATEGORY_ID)).thenReturn(Optional.of(category));
         when(categoryRepository.existsByName(newName)).thenReturn(false);
-        when(categoryRepository.saveAndFlush(category)).thenReturn(category);
 
         // Act
         CategoryResponse result = categoryService.update(CATEGORY_ID, request);
 
         // Assert
+        verify(categoryRepository).flush();
         assertThat(result.name()).isEqualTo(newName);
         assertThat(result.description()).isEqualTo("Games to play in a group");
     }
@@ -173,12 +173,12 @@ class CategoryServiceTest {
         UpdateCategoryRequest request = new UpdateCategoryRequest(CATEGORY_NAME, null);
         Category category = createCategory();
         when(categoryRepository.findById(CATEGORY_ID)).thenReturn(Optional.of(category));
-        when(categoryRepository.saveAndFlush(category)).thenReturn(category);
 
         // Act
         CategoryResponse result = categoryService.update(CATEGORY_ID, request);
 
         // Assert
+        verify(categoryRepository).flush();
         assertThat(result.name()).isEqualTo(CATEGORY_NAME);
         verify(categoryRepository, never()).existsByName(anyString());
     }
@@ -189,12 +189,12 @@ class CategoryServiceTest {
         UpdateCategoryRequest request = new UpdateCategoryRequest(null, null);
         Category category = createCategory();
         when(categoryRepository.findById(CATEGORY_ID)).thenReturn(Optional.of(category));
-        when(categoryRepository.saveAndFlush(category)).thenReturn(category);
 
         // Act
         CategoryResponse result = categoryService.update(CATEGORY_ID, request);
 
         // Assert
+        verify(categoryRepository).flush();
         assertThat(result.name()).isEqualTo(CATEGORY_NAME);
         assertThat(result.description()).isEqualTo(CATEGORY_DESCRIPTION);
         verify(categoryRepository, never()).existsByName(anyString());
@@ -215,6 +215,7 @@ class CategoryServiceTest {
                 .hasMessageContaining(takenName);
         assertThat(category.getName()).isEqualTo(CATEGORY_NAME);
         assertThat(category.getDescription()).isEqualTo(CATEGORY_DESCRIPTION);
+        verify(categoryRepository, never()).flush();
     }
 
     @Test

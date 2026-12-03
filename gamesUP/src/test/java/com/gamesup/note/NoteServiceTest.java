@@ -236,12 +236,12 @@ class NoteServiceTest {
         UpdateNoteRequest request = new UpdateNoteRequest("Even better after a few games");
         Note note = createNote();
         when(noteRepository.findById(NOTE_ID)).thenReturn(Optional.of(note));
-        when(noteRepository.saveAndFlush(note)).thenReturn(note);
 
         // Act
         NoteResponse result = noteService.update(NOTE_ID, request);
 
         // Assert
+        verify(noteRepository).flush();
         assertThat(result.content()).isEqualTo("Even better after a few games");
         // A note never changes author or game
         assertThat(result.userId()).isEqualTo(USER_ID);

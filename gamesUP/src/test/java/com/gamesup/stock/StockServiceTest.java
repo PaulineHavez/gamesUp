@@ -150,12 +150,12 @@ class StockServiceTest {
         // Arrange
         Stock stock = createStock(createEdition(), 5);
         when(stockRepository.findById(EDITION_ID)).thenReturn(Optional.of(stock));
-        when(stockRepository.saveAndFlush(stock)).thenReturn(stock);
 
         // Act
         StockResponse result = stockService.updateQuantity(EDITION_ID, new UpdateStockQuantityRequest(3));
 
         // Assert
+        verify(stockRepository).flush();
         assertThat(result.quantity()).isEqualTo(8);
         assertThat(result.status()).isEqualTo(InventoryStatus.AVAILABLE);
     }
@@ -165,12 +165,12 @@ class StockServiceTest {
         // Arrange
         Stock stock = createStock(createEdition(), 0);
         when(stockRepository.findById(EDITION_ID)).thenReturn(Optional.of(stock));
-        when(stockRepository.saveAndFlush(stock)).thenReturn(stock);
 
         // Act
         StockResponse result = stockService.updateQuantity(EDITION_ID, new UpdateStockQuantityRequest(2));
 
         // Assert
+        verify(stockRepository).flush();
         assertThat(result.quantity()).isEqualTo(2);
         assertThat(result.status()).isEqualTo(InventoryStatus.AVAILABLE);
     }
@@ -180,12 +180,12 @@ class StockServiceTest {
         // Arrange
         Stock stock = createStock(createEdition(), 5);
         when(stockRepository.findById(EDITION_ID)).thenReturn(Optional.of(stock));
-        when(stockRepository.saveAndFlush(stock)).thenReturn(stock);
 
         // Act
         StockResponse result = stockService.updateQuantity(EDITION_ID, new UpdateStockQuantityRequest(-2));
 
         // Assert
+        verify(stockRepository).flush();
         assertThat(result.quantity()).isEqualTo(3);
         assertThat(result.status()).isEqualTo(InventoryStatus.AVAILABLE);
     }
@@ -195,12 +195,12 @@ class StockServiceTest {
         // Arrange
         Stock stock = createStock(createEdition(), 5);
         when(stockRepository.findById(EDITION_ID)).thenReturn(Optional.of(stock));
-        when(stockRepository.saveAndFlush(stock)).thenReturn(stock);
 
         // Act
         StockResponse result = stockService.updateQuantity(EDITION_ID, new UpdateStockQuantityRequest(-5));
 
         // Assert
+        verify(stockRepository).flush();
         assertThat(result.quantity()).isZero();
         assertThat(result.status()).isEqualTo(InventoryStatus.UNAVAILABLE);
     }
@@ -218,6 +218,7 @@ class StockServiceTest {
                 .hasMessageContaining("requested 3")
                 .hasMessageContaining("available 2");
         assertThat(stock.getQuantity()).isEqualTo(2);
+        verify(stockRepository, never()).flush();
     }
 
     @Test
