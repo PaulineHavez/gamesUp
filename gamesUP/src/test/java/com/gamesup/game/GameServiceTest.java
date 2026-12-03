@@ -214,12 +214,12 @@ class GameServiceTest {
         Game game = createGame();
         when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
         when(categoryService.findCategoryOrThrow(newCategoryId)).thenReturn(newCategory);
-        when(gameRepository.saveAndFlush(game)).thenReturn(game);
 
         // Act
         GameResponse result = gameService.update(GAME_ID, request);
 
         // Assert
+        verify(gameRepository).flush();
         assertThat(game.getCategory()).isSameAs(newCategory);
         assertThat(result.name()).isEqualTo("Catan Junior");
         assertThat(result.categoryId()).isEqualTo(newCategoryId);
@@ -232,12 +232,12 @@ class GameServiceTest {
         UpdateGameRequest request = new UpdateGameRequest("Catan Junior", null);
         Game game = createGame();
         when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
-        when(gameRepository.saveAndFlush(game)).thenReturn(game);
 
         // Act
         GameResponse result = gameService.update(GAME_ID, request);
 
         // Assert
+        verify(gameRepository).flush();
         assertThat(result.name()).isEqualTo("Catan Junior");
         assertThat(result.categoryId()).isEqualTo(CATEGORY_ID);
         verifyNoInteractions(categoryService);
@@ -249,12 +249,12 @@ class GameServiceTest {
         UpdateGameRequest request = new UpdateGameRequest(null, null);
         Game game = createGame();
         when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
-        when(gameRepository.saveAndFlush(game)).thenReturn(game);
 
         // Act
         GameResponse result = gameService.update(GAME_ID, request);
 
         // Assert
+        verify(gameRepository).flush();
         assertThat(result.name()).isEqualTo(GAME_NAME);
         assertThat(result.categoryId()).isEqualTo(CATEGORY_ID);
     }
@@ -273,6 +273,7 @@ class GameServiceTest {
         assertThatThrownBy(() -> gameService.update(GAME_ID, request))
                 .isInstanceOf(CategoryNotFoundException.class);
         assertThat(game.getName()).isEqualTo(GAME_NAME);
+        verify(gameRepository, never()).flush();
     }
 
     @Test

@@ -58,9 +58,10 @@ public class UserService {
         }
         userMapper.updateEntity(user, request);
 
-        // Flush now: @UpdateTimestamp is only refreshed at flush time,
-        // otherwise the response would contain the previous updatedAt
-        return userMapper.toResponse(userRepository.saveAndFlush(user));
+        // Managed entity: dirty checking writes the changes. Flush now because @UpdateTimestamp
+        // is only refreshed at flush time, otherwise the response would show the previous updatedAt
+        userRepository.flush();
+        return userMapper.toResponse(user);
     }
 
     /**
@@ -73,7 +74,7 @@ public class UserService {
         // Random value nobody knows: the anonymized account can no longer log in
         // TODO: hash it like the other passwords once Spring Security is set up
         user.anonymize(UUID.randomUUID().toString());
-        userRepository.saveAndFlush(user);
+        // Managed entity: dirty checking writes the changes at commit
     }
 
     private void ensureEmailAvailable(String email) {

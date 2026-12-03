@@ -62,7 +62,9 @@ public class StockService {
             ensureEnoughQuantity(stock, quantityToRemove);
             stock.decreaseQuantity(quantityToRemove);
         }
-        return stockMapper.toResponse(stockRepository.saveAndFlush(stock));
+        // Managed entity: dirty checking writes the changes, flush so updatedAt is in the response
+        stockRepository.flush();
+        return stockMapper.toResponse(stock);
     }
 
     @Transactional

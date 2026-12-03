@@ -57,7 +57,9 @@ public class AuthorService {
     public AuthorResponse update(String id, UpdateAuthorRequest request) {
         Author author = findAuthorOrThrow(id);
         authorMapper.updateEntity(author, request);
-        return authorMapper.toResponse(authorRepository.saveAndFlush(author));
+        // Managed entity: dirty checking writes the changes, flush so updatedAt is in the response
+        authorRepository.flush();
+        return authorMapper.toResponse(author);
     }
 
     /** Its links to games are removed by the database (ON DELETE CASCADE); the games are kept. */

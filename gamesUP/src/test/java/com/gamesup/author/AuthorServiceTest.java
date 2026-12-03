@@ -186,12 +186,12 @@ class AuthorServiceTest {
         UpdateAuthorRequest request = new UpdateAuthorRequest("Uwe Rosenberg");
         Author author = createAuthor();
         when(authorRepository.findById(AUTHOR_ID)).thenReturn(Optional.of(author));
-        when(authorRepository.saveAndFlush(author)).thenReturn(author);
 
         // Act
         AuthorResponse result = authorService.update(AUTHOR_ID, request);
 
         // Assert
+        verify(authorRepository).flush();
         assertThat(result.name()).isEqualTo("Uwe Rosenberg");
     }
 

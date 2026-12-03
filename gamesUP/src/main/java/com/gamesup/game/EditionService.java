@@ -76,7 +76,9 @@ public class EditionService {
                 ? publisherService.findPublisherOrThrow(request.publisherId())
                 : null;
         editionMapper.updateEntity(edition, request, publisher);
-        return editionMapper.toResponse(editionRepository.saveAndFlush(edition));
+        // Managed entity: dirty checking writes the changes, flush so updatedAt is in the response
+        editionRepository.flush();
+        return editionMapper.toResponse(edition);
     }
 
     /**

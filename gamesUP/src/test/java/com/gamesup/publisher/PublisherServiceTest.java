@@ -175,12 +175,12 @@ class PublisherServiceTest {
         when(publisherRepository.findById(PUBLISHER_ID)).thenReturn(Optional.of(publisher));
         when(publisherRepository.existsByName(newName)).thenReturn(false);
         when(publisherRepository.existsBySiretNumber(newSiretNumber)).thenReturn(false);
-        when(publisherRepository.saveAndFlush(publisher)).thenReturn(publisher);
 
         // Act
         PublisherResponse result = publisherService.update(PUBLISHER_ID, request);
 
         // Assert
+        verify(publisherRepository).flush();
         assertThat(result.name()).isEqualTo(newName);
         assertThat(result.siretNumber()).isEqualTo(newSiretNumber);
     }
@@ -191,12 +191,12 @@ class PublisherServiceTest {
         UpdatePublisherRequest request = new UpdatePublisherRequest(PUBLISHER_NAME, PUBLISHER_SIRET_NUMBER);
         Publisher publisher = createPublisher();
         when(publisherRepository.findById(PUBLISHER_ID)).thenReturn(Optional.of(publisher));
-        when(publisherRepository.saveAndFlush(publisher)).thenReturn(publisher);
 
         // Act
         PublisherResponse result = publisherService.update(PUBLISHER_ID, request);
 
         // Assert
+        verify(publisherRepository).flush();
         assertThat(result.name()).isEqualTo(PUBLISHER_NAME);
         assertThat(result.siretNumber()).isEqualTo(PUBLISHER_SIRET_NUMBER);
         verify(publisherRepository, never()).existsByName(anyString());
@@ -209,12 +209,12 @@ class PublisherServiceTest {
         UpdatePublisherRequest request = new UpdatePublisherRequest(null, null);
         Publisher publisher = createPublisher();
         when(publisherRepository.findById(PUBLISHER_ID)).thenReturn(Optional.of(publisher));
-        when(publisherRepository.saveAndFlush(publisher)).thenReturn(publisher);
 
         // Act
         PublisherResponse result = publisherService.update(PUBLISHER_ID, request);
 
         // Assert
+        verify(publisherRepository).flush();
         assertThat(result.name()).isEqualTo(PUBLISHER_NAME);
         assertThat(result.siretNumber()).isEqualTo(PUBLISHER_SIRET_NUMBER);
         verify(publisherRepository, never()).existsByName(anyString());
@@ -235,6 +235,7 @@ class PublisherServiceTest {
                 .isInstanceOf(PublisherNameAlreadyUsedException.class)
                 .hasMessageContaining(takenName);
         assertThat(publisher.getName()).isEqualTo(PUBLISHER_NAME);
+        verify(publisherRepository, never()).flush();
     }
 
     @Test
@@ -254,6 +255,7 @@ class PublisherServiceTest {
         // Nothing is applied when one check fails, not even the valid new name
         assertThat(publisher.getName()).isEqualTo(PUBLISHER_NAME);
         assertThat(publisher.getSiretNumber()).isEqualTo(PUBLISHER_SIRET_NUMBER);
+        verify(publisherRepository, never()).flush();
     }
 
     @Test
