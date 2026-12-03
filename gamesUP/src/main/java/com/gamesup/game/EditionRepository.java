@@ -14,4 +14,6 @@ public interface EditionRepository extends JpaRepository<Edition, String> {
     Page<Edition> findByPublisherId(String publisherId, Pageable pageable);
 
     boolean existsByEan(String ean);
+
+    boolean existsByPublisherId(String publisherId);
 }
