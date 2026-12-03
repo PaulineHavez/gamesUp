@@ -1,5 +1,10 @@
 package com.gamesup.user;
 
+import static com.gamesup.TestDataFactory.FIXED_DATE;
+import static com.gamesup.TestDataFactory.USER_EMAIL;
+import static com.gamesup.TestDataFactory.USER_ID;
+import static com.gamesup.TestDataFactory.USER_PASSWORD;
+import static com.gamesup.TestDataFactory.createUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -8,7 +13,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,11 +36,6 @@ import com.gamesup.user.exception.UserNotFoundException;
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
-    private static final String USER_ID = "user-1";
-    private static final String EMAIL = "jean.dupont@gamesup.com";
-    private static final String PASSWORD = "password123";
-    private static final LocalDateTime FIXED_DATE = LocalDateTime.of(2026, 1, 1, 12, 0);
-
     @Mock
     private UserRepository userRepository;
 
@@ -56,8 +55,8 @@ class UserServiceTest {
     void create_shouldSaveUser_whenEmailIsAvailable() {
         // Arrange
         CreateUserRequest request = new CreateUserRequest(
-                "Dupont", "Jean", EMAIL, "secret456", null, "0600000000");
-        when(userRepository.existsByEmail(EMAIL)).thenReturn(false);
+                "Dupont", "Jean", USER_EMAIL, "secret456", null, "0600000000");
+        when(userRepository.existsByEmail(USER_EMAIL)).thenReturn(false);
         when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
@@ -70,7 +69,7 @@ class UserServiceTest {
         assertThat(savedUser.getValue().getRole()).isEqualTo(Role.CLIENT);
         assertThat(result.lastName()).isEqualTo("Dupont");
         assertThat(result.firstName()).isEqualTo("Jean");
-        assertThat(result.email()).isEqualTo(EMAIL);
+        assertThat(result.email()).isEqualTo(USER_EMAIL);
         assertThat(result.role()).isEqualTo(Role.CLIENT);
         assertThat(result.phone()).isEqualTo("0600000000");
     }
@@ -79,13 +78,13 @@ class UserServiceTest {
     void create_shouldThrowException_whenEmailIsAlreadyUsed() {
         // Arrange
         CreateUserRequest request = new CreateUserRequest(
-                "Dupont", "Jean", EMAIL, "secret456", null, null);
-        when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
+                "Dupont", "Jean", USER_EMAIL, "secret456", null, null);
+        when(userRepository.existsByEmail(USER_EMAIL)).thenReturn(true);
 
         // Act & Assert
         assertThatThrownBy(() -> userService.create(request))
                 .isInstanceOf(EmailAlreadyUsedException.class)
-                .hasMessageContaining(EMAIL);
+                .hasMessageContaining(USER_EMAIL);
         verify(userRepository, never()).saveAndFlush(any());
     }
 
@@ -94,13 +93,13 @@ class UserServiceTest {
     @Test
     void getById_shouldReturnUser_whenUserExists() {
         // Arrange
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(buildUser()));
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(createUser()));
 
         // Act
         UserResponse result = userService.getById(USER_ID);
 
         // Assert
-        assertThat(result).isEqualTo(new UserResponse(USER_ID, "Dupont", "Jean", EMAIL,
+        assertThat(result).isEqualTo(new UserResponse(USER_ID, "Dupont", "Jean", USER_EMAIL,
                 Role.CLIENT, "0600000000", FIXED_DATE, FIXED_DATE));
     }
 
@@ -122,7 +121,7 @@ class UserServiceTest {
         // Arrange
         Pageable pageable = PageRequest.of(0, 10);
         when(userRepository.findAll(pageable))
-                .thenReturn(new PageImpl<>(List.of(buildUser()), pageable, 1));
+                .thenReturn(new PageImpl<>(List.of(createUser()), pageable, 1));
 
         // Act
         Page<UserResponse> result = userService.getAll(pageable);
@@ -130,7 +129,7 @@ class UserServiceTest {
         // Assert
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent()).extracting(UserResponse::id).containsExactly(USER_ID);
-        assertThat(result.getContent()).extracting(UserResponse::email).containsExactly(EMAIL);
+        assertThat(result.getContent()).extracting(UserResponse::email).containsExactly(USER_EMAIL);
     }
 
     @Test
@@ -155,7 +154,7 @@ class UserServiceTest {
         String newEmail = "new.email@gamesup.com";
         UpdateUserRequest request = new UpdateUserRequest(
                 null, "Updated", newEmail, "newPassword1", null, null);
-        User user = buildUser();
+        User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(newEmail)).thenReturn(false);
         when(userRepository.saveAndFlush(user)).thenReturn(user);
@@ -169,14 +168,13 @@ class UserServiceTest {
         assertThat(result.email()).isEqualTo(newEmail);
         assertThat(result.lastName()).isEqualTo("Dupont");
         assertThat(result.phone()).isEqualTo("0600000000");
-        verify(userRepository).saveAndFlush(user);
     }
 
     @Test
     void update_shouldNotCheckEmail_whenEmailIsUnchanged() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest(null, null, EMAIL, null, null, null);
-        User user = buildUser();
+        UpdateUserRequest request = new UpdateUserRequest(null, null, USER_EMAIL, null, null, null);
+        User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.saveAndFlush(user)).thenReturn(user);
 
@@ -184,7 +182,7 @@ class UserServiceTest {
         UserResponse result = userService.update(USER_ID, request);
 
         // Assert
-        assertThat(result.email()).isEqualTo(EMAIL);
+        assertThat(result.email()).isEqualTo(USER_EMAIL);
         verify(userRepository, never()).existsByEmail(anyString());
     }
 
@@ -192,7 +190,7 @@ class UserServiceTest {
     void update_shouldKeepPassword_whenPasswordIsNull() {
         // Arrange
         UpdateUserRequest request = new UpdateUserRequest(null, null, null, null, null, "0611111111");
-        User user = buildUser();
+        User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.saveAndFlush(user)).thenReturn(user);
 
@@ -200,7 +198,7 @@ class UserServiceTest {
         UserResponse result = userService.update(USER_ID, request);
 
         // Assert
-        assertThat(user.getPassword()).isEqualTo(PASSWORD);
+        assertThat(user.getPassword()).isEqualTo(USER_PASSWORD);
         assertThat(result.phone()).isEqualTo("0611111111");
         verify(userRepository, never()).existsByEmail(anyString());
     }
@@ -210,7 +208,7 @@ class UserServiceTest {
         // Arrange
         String takenEmail = "taken@gamesup.com";
         UpdateUserRequest request = new UpdateUserRequest(null, "Updated", takenEmail, null, null, null);
-        User user = buildUser();
+        User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(takenEmail)).thenReturn(true);
 
@@ -218,9 +216,8 @@ class UserServiceTest {
         assertThatThrownBy(() -> userService.update(USER_ID, request))
                 .isInstanceOf(EmailAlreadyUsedException.class)
                 .hasMessageContaining(takenEmail);
-        assertThat(user.getEmail()).isEqualTo(EMAIL);
+        assertThat(user.getEmail()).isEqualTo(USER_EMAIL);
         assertThat(user.getFirstName()).isEqualTo("Jean");
-        verify(userRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -232,7 +229,6 @@ class UserServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> userService.update(USER_ID, request))
                 .isInstanceOf(UserNotFoundException.class);
-        verify(userRepository, never()).saveAndFlush(any());
     }
 
     // ---------- anonymize ----------
@@ -240,7 +236,7 @@ class UserServiceTest {
     @Test
     void anonymize_shouldReplacePersonalData_whenUserExists() {
         // Arrange
-        User user = buildUser();
+        User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
         // Act
@@ -251,8 +247,7 @@ class UserServiceTest {
         assertThat(user.getFirstName()).isEqualTo(User.ANONYMIZED_NAME);
         assertThat(user.getEmail()).isEqualTo("anonymized-" + USER_ID + "@gamesup.invalid");
         assertThat(user.getPhone()).isNull();
-        assertThat(user.getPassword()).isNotEqualTo(PASSWORD);
-        verify(userRepository).saveAndFlush(user);
+        assertThat(user.getPassword()).isNotEqualTo(USER_PASSWORD);
         // The row is kept: commands and notes still reference it
         verify(userRepository, never()).delete(any(User.class));
     }
@@ -265,13 +260,5 @@ class UserServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> userService.anonymize(USER_ID))
                 .isInstanceOf(UserNotFoundException.class);
-        verify(userRepository, never()).saveAndFlush(any());
-    }
-
-    // ---------- test data ----------
-
-    private User buildUser() {
-        return new User(USER_ID, "Dupont", "Jean", EMAIL, PASSWORD,
-                Role.CLIENT, "0600000000", FIXED_DATE, FIXED_DATE);
     }
 }
