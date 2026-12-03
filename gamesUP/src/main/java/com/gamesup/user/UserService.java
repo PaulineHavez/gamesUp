@@ -1,5 +1,7 @@
 package com.gamesup.user;
 
+import java.util.UUID;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -61,9 +63,17 @@ public class UserService {
         return userMapper.toResponse(userRepository.saveAndFlush(user));
     }
 
+    /**
+     * A user is never deleted, only anonymized: their commands must be kept
+     * (order history), and commands.user_id has no ON DELETE CASCADE.
+     */
     @Transactional
-    public void delete(String id) {
-        userRepository.delete(findUserOrThrow(id));
+    public void anonymize(String id) {
+        User user = findUserOrThrow(id);
+        // Random value nobody knows: the anonymized account can no longer log in
+        // TODO: hash it like the other passwords once Spring Security is set up
+        user.anonymize(UUID.randomUUID().toString());
+        userRepository.saveAndFlush(user);
     }
 
     private void ensureEmailAvailable(String email) {
@@ -72,7 +82,9 @@ public class UserService {
         }
     }
 
-    private User findUserOrThrow(String id) {
+    /** Loads the entity for other services (e.g. CommandService); never returned by the API. */
+    @Transactional(readOnly = true)
+    public User findUserOrThrow(String id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
     }

@@ -235,30 +235,37 @@ class UserServiceTest {
         verify(userRepository, never()).saveAndFlush(any());
     }
 
-    // ---------- delete ----------
+    // ---------- anonymize ----------
 
     @Test
-    void delete_shouldDeleteUser_whenUserExists() {
+    void anonymize_shouldReplacePersonalData_whenUserExists() {
         // Arrange
         User user = buildUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
         // Act
-        userService.delete(USER_ID);
+        userService.anonymize(USER_ID);
 
         // Assert
-        verify(userRepository).delete(user);
+        assertThat(user.getLastName()).isEqualTo(User.ANONYMIZED_NAME);
+        assertThat(user.getFirstName()).isEqualTo(User.ANONYMIZED_NAME);
+        assertThat(user.getEmail()).isEqualTo("anonymized-" + USER_ID + "@gamesup.invalid");
+        assertThat(user.getPhone()).isNull();
+        assertThat(user.getPassword()).isNotEqualTo(PASSWORD);
+        verify(userRepository).saveAndFlush(user);
+        // The row is kept: commands and notes still reference it
+        verify(userRepository, never()).delete(any(User.class));
     }
 
     @Test
-    void delete_shouldThrowException_whenUserDoesNotExist() {
+    void anonymize_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> userService.delete(USER_ID))
+        assertThatThrownBy(() -> userService.anonymize(USER_ID))
                 .isInstanceOf(UserNotFoundException.class);
-        verify(userRepository, never()).delete(any(User.class));
+        verify(userRepository, never()).saveAndFlush(any());
     }
 
     // ---------- test data ----------
