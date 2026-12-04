@@ -29,6 +29,9 @@ import com.gamesup.user.UserService;
  * Commands and their lines (a composition: lines have no service of their own).
  * Commands are never deleted: the order history is kept, use archived instead.
  *
+ * <p>A user creates and changes only their own commands: the methods that take a userId
+ * look the command up with it, so the command of another user is "not found".
+ *
  * <p>A loaded command is managed: changes are written by flush(). save() is only used for a
  * new command, because merging a managed command would copy its new lines instead of
  * persisting them, and the response would show lines without id.
@@ -51,10 +54,10 @@ public class CommandService {
         this.stockService = stockService;
     }
 
-    /** The stock is not touched here: it is only reserved when the command is paid. */
+    /** Creates a command for the user; the stock is not touched here, it is only reserved when the command is paid. */
     @Transactional
-    public CommandResponse create(CreateCommandRequest request) {
-        User user = userService.findUserOrThrow(request.userId());
+    public CommandResponse create(String userId, CreateCommandRequest request) {
+        User user = userService.findUserOrThrow(userId);
         Command command = commandMapper.toEntity(user);
         for (CommandLineRequest lineRequest : request.lines()) {
             addLine(command, lineRequest);
@@ -66,6 +69,16 @@ public class CommandService {
     @Transactional(readOnly = true)
     public CommandResponse getById(String id) {
         return commandMapper.toResponse(findCommandOrThrow(id));
+    }
+
+    /**
+     * Returns a command of the user.
+     *
+     * @throws CommandNotFoundException if the command does not exist or belongs to another user
+     */
+    @Transactional(readOnly = true)
+    public CommandResponse getByIdForUser(String userId, String commandId) {
+        return commandMapper.toResponse(findOwnedCommandOrThrow(userId, commandId));
     }
 
     @Transactional(readOnly = true)
@@ -103,18 +116,26 @@ public class CommandService {
         return commandMapper.toResponse(command);
     }
 
+    /**
+     * Returns a line of a command of the user.
+     *
+     * @throws CommandNotFoundException if the command does not exist or belongs to another user
+     */
     @Transactional(readOnly = true)
-    public CommandLineResponse getLine(String commandId, String lineId) {
-        Command command = findCommandOrThrow(commandId);
+    public CommandLineResponse getLine(String userId, String commandId, String lineId) {
+        Command command = findOwnedCommandOrThrow(userId, commandId);
         return commandMapper.toLineResponse(findLineOrThrow(command, lineId));
     }
 
     /**
+     * Adds a line to a command of the user.
+     *
+     * @throws CommandNotFoundException if the command does not exist or belongs to another user
      * @throws CommandAlreadyPaidException if the command has been paid
      */
     @Transactional
-    public CommandLineResponse addLine(String commandId, CommandLineRequest request) {
-        Command command = findCommandOrThrow(commandId);
+    public CommandLineResponse addLine(String userId, String commandId, CommandLineRequest request) {
+        Command command = findOwnedCommandOrThrow(userId, commandId);
         ensureNotPaid(command);
         CommandLine line = addLine(command, request);
         // The new line is persisted by cascade at flush: its id is then set
@@ -123,11 +144,15 @@ public class CommandService {
     }
 
     /**
+     * Changes the quantity of a line of a command of the user.
+     *
+     * @throws CommandNotFoundException if the command does not exist or belongs to another user
      * @throws CommandAlreadyPaidException if the command has been paid
      */
     @Transactional
-    public CommandLineResponse changeLineQuantity(String commandId, String lineId, UpdateCommandLineRequest request) {
-        Command command = findCommandOrThrow(commandId);
+    public CommandLineResponse changeLineQuantity(String userId, String commandId, String lineId,
+            UpdateCommandLineRequest request) {
+        Command command = findOwnedCommandOrThrow(userId, commandId);
         ensureNotPaid(command);
         CommandLine line = findLineOrThrow(command, lineId);
         line.changeQuantity(request.quantity());
@@ -136,14 +161,15 @@ public class CommandService {
     }
 
     /**
-     * The line is deleted by orphanRemoval at flush.
+     * Removes a line from a command of the user; the line is deleted by orphanRemoval at flush.
      *
+     * @throws CommandNotFoundException if the command does not exist or belongs to another user
      * @throws CommandAlreadyPaidException if the command has been paid
      * @throws CommandMustHaveLinesException if it is the last line of the command
      */
     @Transactional
-    public void removeLine(String commandId, String lineId) {
-        Command command = findCommandOrThrow(commandId);
+    public void removeLine(String userId, String commandId, String lineId) {
+        Command command = findOwnedCommandOrThrow(userId, commandId);
         ensureNotPaid(command);
         CommandLine line = findLineOrThrow(command, lineId);
         if (command.getLines().size() == 1) {
@@ -194,5 +220,12 @@ public class CommandService {
     private Command findCommandOrThrow(String id) {
         return commandRepository.findById(id)
                 .orElseThrow(() -> new CommandNotFoundException(id));
+    }
+
+    /** Loads the command only if it belongs to the user. */
+    private Command findOwnedCommandOrThrow(String userId, String commandId) {
+        return commandRepository.findByIdAndUserId(commandId, userId)
+                // Throw "not found" rather than "forbidden": do not reveal that the command exists
+                .orElseThrow(() -> new CommandNotFoundException(commandId));
     }
 }

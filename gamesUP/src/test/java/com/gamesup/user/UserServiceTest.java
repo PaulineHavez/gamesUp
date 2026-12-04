@@ -22,10 +22,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.gamesup.user.dto.CreateUserRequest;
 import com.gamesup.user.dto.UpdateUserRequest;
@@ -39,6 +41,12 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     // Real mapper: it has no dependency, so the tests also check the actual mapping
     private final UserMapper userMapper = new UserMapper();
 
@@ -46,7 +54,7 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, userMapper);
+        userService = new UserService(userRepository, userMapper, passwordEncoder, eventPublisher);
     }
 
     // ---------- create ----------
@@ -55,9 +63,10 @@ class UserServiceTest {
     void create_shouldSaveUser_whenEmailIsAvailable() {
         // Arrange
         CreateUserRequest request = new CreateUserRequest(
-                "Dupont", "Jean", USER_EMAIL, "secret456", null, "0600000000");
+                "Dupont", "Jean", USER_EMAIL, "secret456", "0600000000");
         when(userRepository.existsByEmail(USER_EMAIL)).thenReturn(false);
         when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(passwordEncoder.encode("secret456")).thenReturn("hashed-secret456");
 
         // Act
         UserResponse result = userService.create(request);
@@ -65,7 +74,7 @@ class UserServiceTest {
         // Assert
         ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
         verify(userRepository).saveAndFlush(savedUser.capture());
-        assertThat(savedUser.getValue().getPassword()).isEqualTo("secret456");
+        assertThat(savedUser.getValue().getPassword()).isEqualTo("hashed-secret456");
         assertThat(savedUser.getValue().getRole()).isEqualTo(Role.CLIENT);
         assertThat(result.lastName()).isEqualTo("Dupont");
         assertThat(result.firstName()).isEqualTo("Jean");
@@ -78,7 +87,7 @@ class UserServiceTest {
     void create_shouldThrowException_whenEmailIsAlreadyUsed() {
         // Arrange
         CreateUserRequest request = new CreateUserRequest(
-                "Dupont", "Jean", USER_EMAIL, "secret456", null, null);
+                "Dupont", "Jean", USER_EMAIL, "secret456", null);
         when(userRepository.existsByEmail(USER_EMAIL)).thenReturn(true);
 
         // Act & Assert
@@ -153,17 +162,18 @@ class UserServiceTest {
         // Arrange
         String newEmail = "new.email@gamesup.com";
         UpdateUserRequest request = new UpdateUserRequest(
-                null, "Updated", newEmail, "newPassword1", null, null);
+                null, "Updated", newEmail, "newPassword1", null);
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(newEmail)).thenReturn(false);
+        when(passwordEncoder.encode("newPassword1")).thenReturn("hashed-newPassword1");
 
         // Act
         UserResponse result = userService.update(USER_ID, request);
 
         // Assert
         verify(userRepository).flush();
-        assertThat(user.getPassword()).isEqualTo("newPassword1");
+        assertThat(user.getPassword()).isEqualTo("hashed-newPassword1");
         assertThat(result.firstName()).isEqualTo("Updated");
         assertThat(result.email()).isEqualTo(newEmail);
         assertThat(result.lastName()).isEqualTo("Dupont");
@@ -173,7 +183,7 @@ class UserServiceTest {
     @Test
     void update_shouldNotCheckEmail_whenEmailIsUnchanged() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest(null, null, USER_EMAIL, null, null, null);
+        UpdateUserRequest request = new UpdateUserRequest(null, null, USER_EMAIL, null, null);
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -189,7 +199,7 @@ class UserServiceTest {
     @Test
     void update_shouldKeepPassword_whenPasswordIsNull() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest(null, null, null, null, null, "0611111111");
+        UpdateUserRequest request = new UpdateUserRequest(null, null, null, null, "0611111111");
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -207,7 +217,7 @@ class UserServiceTest {
     void update_shouldThrowException_whenNewEmailIsAlreadyUsed() {
         // Arrange
         String takenEmail = "taken@gamesup.com";
-        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", takenEmail, null, null, null);
+        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", takenEmail, null, null);
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(takenEmail)).thenReturn(true);
@@ -224,7 +234,7 @@ class UserServiceTest {
     @Test
     void update_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", null, null, null, null);
+        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", null, null, null);
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
@@ -239,6 +249,7 @@ class UserServiceTest {
         // Arrange
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(passwordEncoder.encode(anyString())).thenReturn("hashed-random-password");
 
         // Act
         userService.anonymize(USER_ID);
@@ -248,7 +259,7 @@ class UserServiceTest {
         assertThat(user.getFirstName()).isEqualTo(User.ANONYMIZED_NAME);
         assertThat(user.getEmail()).isEqualTo("anonymized-" + USER_ID + "@gamesup.invalid");
         assertThat(user.getPhone()).isNull();
-        assertThat(user.getPassword()).isNotEqualTo(USER_PASSWORD);
+        assertThat(user.getPassword()).isEqualTo("hashed-random-password");
         // The row is kept: commands and notes still reference it
         verify(userRepository, never()).delete(any(User.class));
     }

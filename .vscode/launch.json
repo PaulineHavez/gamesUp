@@ -8,6 +8,9 @@
       "mainClass": "com.gamesup.GamesUpApplication",
       "projectName": "gamesUP",
       "args": "",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "dev"
+      },
       "envFile": "${workspaceFolder}/.env"
     }
   ]

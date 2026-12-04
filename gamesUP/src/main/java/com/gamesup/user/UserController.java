@@ -17,6 +17,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.gamesup.user.dto.CreateUserRequest;
 import com.gamesup.user.dto.UpdateUserRequest;
+import com.gamesup.user.dto.UpdateUserRoleRequest;
 import com.gamesup.user.dto.UserResponse;
 
 import jakarta.validation.Valid;
@@ -55,6 +56,13 @@ public class UserController {
     public ResponseEntity<UserResponse> update(@PathVariable String id,
             @Valid @RequestBody UpdateUserRequest request) {
         return ResponseEntity.ok(userService.update(id, request));
+    }
+
+    /** Changes the role of a user (admin only, see SecurityConfiguration). */
+    @PutMapping("/{id}/role")
+    public ResponseEntity<UserResponse> changeRole(@PathVariable String id,
+            @Valid @RequestBody UpdateUserRoleRequest request) {
+        return ResponseEntity.ok(userService.changeRole(id, request));
     }
 
     /**
