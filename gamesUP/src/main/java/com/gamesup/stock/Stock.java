@@ -40,7 +40,7 @@ public class Stock {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private InventoryStatus status = InventoryStatus.UNAVAILABLE;
+    private StockStatus status = StockStatus.UNAVAILABLE;
 
     /**
      * Owning side, unidirectional: Edition does not map its stock, because the inverse side
@@ -90,7 +90,7 @@ public class Stock {
         return quantity;
     }
 
-    public InventoryStatus getStatus() {
+    public StockStatus getStatus() {
         return status;
     }
 
@@ -126,11 +126,11 @@ public class Stock {
     }
 
     public boolean isAvailable(int requestedQuantity) {
-        return status == InventoryStatus.AVAILABLE && quantity >= requestedQuantity;
+        return status == StockStatus.AVAILABLE && quantity >= requestedQuantity;
     }
 
     private void refreshStatus() {
-        status = quantity > 0 ? InventoryStatus.AVAILABLE : InventoryStatus.UNAVAILABLE;
+        status = quantity > 0 ? StockStatus.AVAILABLE : StockStatus.UNAVAILABLE;
     }
 
     private static void requirePositive(int amount) {

@@ -32,7 +32,7 @@ class StockControllerTest {
 
     private static final int STOCK_QUANTITY = 10;
     private static final StockResponse STOCK_RESPONSE =
-            new StockResponse(EDITION_ID, STOCK_QUANTITY, InventoryStatus.AVAILABLE, FIXED_DATE, FIXED_DATE);
+            new StockResponse(EDITION_ID, STOCK_QUANTITY, StockStatus.AVAILABLE, FIXED_DATE, FIXED_DATE);
 
     @Mock
     private StockService stockService;
