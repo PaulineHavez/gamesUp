@@ -14,7 +14,7 @@ public class UserMapper {
         user.setLastName(request.lastName());
         user.setFirstName(request.firstName());
         user.setEmail(request.email());
-        user.setRole(request.role() != null ? request.role() : Role.CLIENT);
+        user.setRole(Role.CLIENT);
         user.setPhone(request.phone());
         return user;
     }
@@ -32,9 +32,6 @@ public class UserMapper {
         }
         if (request.email() != null) {
             user.setEmail(request.email());
-        }
-        if (request.role() != null) {
-            user.setRole(request.role());
         }
         if (request.phone() != null) {
             user.setPhone(request.phone());

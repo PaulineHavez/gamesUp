@@ -63,7 +63,7 @@ class UserServiceTest {
     void create_shouldSaveUser_whenEmailIsAvailable() {
         // Arrange
         CreateUserRequest request = new CreateUserRequest(
-                "Dupont", "Jean", USER_EMAIL, "secret456", null, "0600000000");
+                "Dupont", "Jean", USER_EMAIL, "secret456", "0600000000");
         when(userRepository.existsByEmail(USER_EMAIL)).thenReturn(false);
         when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(passwordEncoder.encode("secret456")).thenReturn("hashed-secret456");
@@ -87,7 +87,7 @@ class UserServiceTest {
     void create_shouldThrowException_whenEmailIsAlreadyUsed() {
         // Arrange
         CreateUserRequest request = new CreateUserRequest(
-                "Dupont", "Jean", USER_EMAIL, "secret456", null, null);
+                "Dupont", "Jean", USER_EMAIL, "secret456", null);
         when(userRepository.existsByEmail(USER_EMAIL)).thenReturn(true);
 
         // Act & Assert
@@ -162,7 +162,7 @@ class UserServiceTest {
         // Arrange
         String newEmail = "new.email@gamesup.com";
         UpdateUserRequest request = new UpdateUserRequest(
-                null, "Updated", newEmail, "newPassword1", null, null);
+                null, "Updated", newEmail, "newPassword1", null);
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(newEmail)).thenReturn(false);
@@ -183,7 +183,7 @@ class UserServiceTest {
     @Test
     void update_shouldNotCheckEmail_whenEmailIsUnchanged() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest(null, null, USER_EMAIL, null, null, null);
+        UpdateUserRequest request = new UpdateUserRequest(null, null, USER_EMAIL, null, null);
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -199,7 +199,7 @@ class UserServiceTest {
     @Test
     void update_shouldKeepPassword_whenPasswordIsNull() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest(null, null, null, null, null, "0611111111");
+        UpdateUserRequest request = new UpdateUserRequest(null, null, null, null, "0611111111");
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -217,7 +217,7 @@ class UserServiceTest {
     void update_shouldThrowException_whenNewEmailIsAlreadyUsed() {
         // Arrange
         String takenEmail = "taken@gamesup.com";
-        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", takenEmail, null, null, null);
+        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", takenEmail, null, null);
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(takenEmail)).thenReturn(true);
@@ -234,7 +234,7 @@ class UserServiceTest {
     @Test
     void update_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", null, null, null, null);
+        UpdateUserRequest request = new UpdateUserRequest(null, "Updated", null, null, null);
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert

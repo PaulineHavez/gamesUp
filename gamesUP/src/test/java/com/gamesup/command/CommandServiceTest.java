@@ -7,6 +7,7 @@ import static com.gamesup.TestDataFactory.FIXED_DATE;
 import static com.gamesup.TestDataFactory.LINE_ID;
 import static com.gamesup.TestDataFactory.OTHER_EDITION_ID;
 import static com.gamesup.TestDataFactory.OTHER_EDITION_PRICE;
+import static com.gamesup.TestDataFactory.OTHER_USER_ID;
 import static com.gamesup.TestDataFactory.USER_ID;
 import static com.gamesup.TestDataFactory.createDeliveredCommand;
 import static com.gamesup.TestDataFactory.createEdition;
@@ -92,7 +93,7 @@ class CommandServiceTest {
     @Test
     void create_shouldSaveUnpaidCommandWithLines_whenUserAndEditionsExist() {
         // Arrange
-        CreateCommandRequest request = new CreateCommandRequest(USER_ID, List.of(
+        CreateCommandRequest request = new CreateCommandRequest(List.of(
                 new CommandLineRequest(EDITION_ID, 2),
                 new CommandLineRequest(OTHER_EDITION_ID, 1)));
         when(userService.findUserOrThrow(USER_ID)).thenReturn(createUser());
@@ -102,7 +103,7 @@ class CommandServiceTest {
         when(commandRepository.saveAndFlush(any(Command.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        CommandResponse result = commandService.create(request);
+        CommandResponse result = commandService.create(USER_ID, request);
 
         // Assert
         ArgumentCaptor<Command> savedCommand = ArgumentCaptor.forClass(Command.class);
@@ -124,14 +125,14 @@ class CommandServiceTest {
     @Test
     void create_shouldNotTouchStock_whenCommandIsCreated() {
         // Arrange
-        CreateCommandRequest request = new CreateCommandRequest(USER_ID,
+        CreateCommandRequest request = new CreateCommandRequest(
                 List.of(new CommandLineRequest(EDITION_ID, 2)));
         when(userService.findUserOrThrow(USER_ID)).thenReturn(createUser());
         when(editionService.findEditionOrThrow(EDITION_ID)).thenReturn(createEdition());
         when(commandRepository.saveAndFlush(any(Command.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        commandService.create(request);
+        commandService.create(USER_ID, request);
 
         // Assert
         // The stock is only reserved when the command is paid
@@ -141,12 +142,12 @@ class CommandServiceTest {
     @Test
     void create_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
-        CreateCommandRequest request = new CreateCommandRequest(USER_ID,
+        CreateCommandRequest request = new CreateCommandRequest(
                 List.of(new CommandLineRequest(EDITION_ID, 2)));
         when(userService.findUserOrThrow(USER_ID)).thenThrow(new UserNotFoundException(USER_ID));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.create(request))
+        assertThatThrownBy(() -> commandService.create(USER_ID, request))
                 .isInstanceOf(UserNotFoundException.class);
         verifyNoInteractions(editionService);
         verify(commandRepository, never()).saveAndFlush(any());
@@ -155,13 +156,13 @@ class CommandServiceTest {
     @Test
     void create_shouldThrowException_whenEditionDoesNotExist() {
         // Arrange
-        CreateCommandRequest request = new CreateCommandRequest(USER_ID,
+        CreateCommandRequest request = new CreateCommandRequest(
                 List.of(new CommandLineRequest(EDITION_ID, 2)));
         when(userService.findUserOrThrow(USER_ID)).thenReturn(createUser());
         when(editionService.findEditionOrThrow(EDITION_ID)).thenThrow(new EditionNotFoundException(EDITION_ID));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.create(request))
+        assertThatThrownBy(() -> commandService.create(USER_ID, request))
                 .isInstanceOf(EditionNotFoundException.class);
         verify(commandRepository, never()).saveAndFlush(any());
     }
@@ -192,6 +193,33 @@ class CommandServiceTest {
 
         // Act & Assert
         assertThatThrownBy(() -> commandService.getById(COMMAND_ID))
+                .isInstanceOf(CommandNotFoundException.class)
+                .hasMessageContaining(COMMAND_ID);
+    }
+
+    // ---------- getByIdForUser ----------
+
+    @Test
+    void getByIdForUser_shouldReturnCommand_whenCommandBelongsToUser() {
+        // Arrange
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(createUnpaidCommand()));
+
+        // Act
+        CommandResponse result = commandService.getByIdForUser(USER_ID, COMMAND_ID);
+
+        // Assert
+        assertThat(result.id()).isEqualTo(COMMAND_ID);
+        assertThat(result.userId()).isEqualTo(USER_ID);
+        assertThat(result.lines()).extracting(CommandLineResponse::id).containsExactly(LINE_ID);
+    }
+
+    @Test
+    void getByIdForUser_shouldThrowException_whenCommandBelongsToAnotherUser() {
+        // Arrange: the command of USER_ID is not found for OTHER_USER_ID
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> commandService.getByIdForUser(OTHER_USER_ID, COMMAND_ID))
                 .isInstanceOf(CommandNotFoundException.class)
                 .hasMessageContaining(COMMAND_ID);
     }
@@ -431,10 +459,10 @@ class CommandServiceTest {
     @Test
     void getLine_shouldReturnLine_whenLineBelongsToCommand() {
         // Arrange
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(createUnpaidCommand()));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(createUnpaidCommand()));
 
         // Act
-        CommandLineResponse result = commandService.getLine(COMMAND_ID, LINE_ID);
+        CommandLineResponse result = commandService.getLine(USER_ID, COMMAND_ID, LINE_ID);
 
         // Assert
         assertThat(result.id()).isEqualTo(LINE_ID);
@@ -447,10 +475,10 @@ class CommandServiceTest {
     @Test
     void getLine_shouldThrowException_whenLineIsNotInCommand() {
         // Arrange
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(createUnpaidCommand()));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(createUnpaidCommand()));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.getLine(COMMAND_ID, "unknown-line"))
+        assertThatThrownBy(() -> commandService.getLine(USER_ID, COMMAND_ID, "unknown-line"))
                 .isInstanceOf(CommandLineNotFoundException.class)
                 .hasMessageContaining("unknown-line")
                 .hasMessageContaining(COMMAND_ID);
@@ -459,11 +487,22 @@ class CommandServiceTest {
     @Test
     void getLine_shouldThrowException_whenCommandDoesNotExist() {
         // Arrange
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.empty());
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.getLine(COMMAND_ID, LINE_ID))
+        assertThatThrownBy(() -> commandService.getLine(USER_ID, COMMAND_ID, LINE_ID))
                 .isInstanceOf(CommandNotFoundException.class);
+    }
+
+    @Test
+    void getLine_shouldThrowException_whenCommandBelongsToAnotherUser() {
+        // Arrange: the command of USER_ID is not found for OTHER_USER_ID
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> commandService.getLine(OTHER_USER_ID, COMMAND_ID, LINE_ID))
+                .isInstanceOf(CommandNotFoundException.class)
+                .hasMessageContaining(COMMAND_ID);
     }
 
     // ---------- addLine ----------
@@ -472,12 +511,12 @@ class CommandServiceTest {
     void addLine_shouldAddLineWithEditionPrice_whenCommandIsNotPaid() {
         // Arrange
         Command command = createUnpaidCommand();
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
         when(editionService.findEditionOrThrow(OTHER_EDITION_ID))
                 .thenReturn(createOtherEdition());
 
         // Act
-        CommandLineResponse result = commandService.addLine(COMMAND_ID,
+        CommandLineResponse result = commandService.addLine(USER_ID, COMMAND_ID,
                 new CommandLineRequest(OTHER_EDITION_ID, 3));
 
         // Assert
@@ -492,10 +531,10 @@ class CommandServiceTest {
     void addLine_shouldThrowException_whenCommandIsPaid() {
         // Arrange
         Command command = createPaidCommand();
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.addLine(COMMAND_ID, new CommandLineRequest(OTHER_EDITION_ID, 3)))
+        assertThatThrownBy(() -> commandService.addLine(USER_ID, COMMAND_ID, new CommandLineRequest(OTHER_EDITION_ID, 3)))
                 .isInstanceOf(CommandAlreadyPaidException.class)
                 .hasMessageContaining(COMMAND_ID);
         assertThat(command.getLines()).hasSize(1);
@@ -506,12 +545,12 @@ class CommandServiceTest {
     void addLine_shouldThrowException_whenEditionDoesNotExist() {
         // Arrange
         Command command = createUnpaidCommand();
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
         when(editionService.findEditionOrThrow(OTHER_EDITION_ID))
                 .thenThrow(new EditionNotFoundException(OTHER_EDITION_ID));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.addLine(COMMAND_ID, new CommandLineRequest(OTHER_EDITION_ID, 3)))
+        assertThatThrownBy(() -> commandService.addLine(USER_ID, COMMAND_ID, new CommandLineRequest(OTHER_EDITION_ID, 3)))
                 .isInstanceOf(EditionNotFoundException.class);
         assertThat(command.getLines()).hasSize(1);
     }
@@ -519,10 +558,22 @@ class CommandServiceTest {
     @Test
     void addLine_shouldThrowException_whenCommandDoesNotExist() {
         // Arrange
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.empty());
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.addLine(COMMAND_ID, new CommandLineRequest(EDITION_ID, 1)))
+        assertThatThrownBy(() -> commandService.addLine(USER_ID, COMMAND_ID, new CommandLineRequest(EDITION_ID, 1)))
+                .isInstanceOf(CommandNotFoundException.class);
+        verifyNoInteractions(editionService);
+    }
+
+    @Test
+    void addLine_shouldThrowException_whenCommandBelongsToAnotherUser() {
+        // Arrange: the command of USER_ID is not found for OTHER_USER_ID
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> commandService.addLine(OTHER_USER_ID, COMMAND_ID,
+                new CommandLineRequest(EDITION_ID, 1)))
                 .isInstanceOf(CommandNotFoundException.class);
         verifyNoInteractions(editionService);
     }
@@ -533,10 +584,10 @@ class CommandServiceTest {
     void changeLineQuantity_shouldUpdateQuantityAndTotal_whenCommandIsNotPaid() {
         // Arrange
         Command command = createUnpaidCommand();
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
 
         // Act
-        CommandLineResponse result = commandService.changeLineQuantity(COMMAND_ID, LINE_ID,
+        CommandLineResponse result = commandService.changeLineQuantity(USER_ID, COMMAND_ID, LINE_ID,
                 new UpdateCommandLineRequest(5));
 
         // Assert
@@ -550,10 +601,10 @@ class CommandServiceTest {
     void changeLineQuantity_shouldThrowException_whenCommandIsPaid() {
         // Arrange
         Command command = createPaidCommand();
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.changeLineQuantity(COMMAND_ID, LINE_ID,
+        assertThatThrownBy(() -> commandService.changeLineQuantity(USER_ID, COMMAND_ID, LINE_ID,
                 new UpdateCommandLineRequest(5)))
                 .isInstanceOf(CommandAlreadyPaidException.class);
         assertThat(command.getLines().get(0).getQuantity()).isEqualTo(2);
@@ -562,10 +613,10 @@ class CommandServiceTest {
     @Test
     void changeLineQuantity_shouldThrowException_whenLineIsNotInCommand() {
         // Arrange
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(createUnpaidCommand()));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(createUnpaidCommand()));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.changeLineQuantity(COMMAND_ID, "unknown-line",
+        assertThatThrownBy(() -> commandService.changeLineQuantity(USER_ID, COMMAND_ID, "unknown-line",
                 new UpdateCommandLineRequest(5)))
                 .isInstanceOf(CommandLineNotFoundException.class);
     }
@@ -573,10 +624,21 @@ class CommandServiceTest {
     @Test
     void changeLineQuantity_shouldThrowException_whenCommandDoesNotExist() {
         // Arrange
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.empty());
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.changeLineQuantity(COMMAND_ID, LINE_ID,
+        assertThatThrownBy(() -> commandService.changeLineQuantity(USER_ID, COMMAND_ID, LINE_ID,
+                new UpdateCommandLineRequest(5)))
+                .isInstanceOf(CommandNotFoundException.class);
+    }
+
+    @Test
+    void changeLineQuantity_shouldThrowException_whenCommandBelongsToAnotherUser() {
+        // Arrange: the command of USER_ID is not found for OTHER_USER_ID
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> commandService.changeLineQuantity(OTHER_USER_ID, COMMAND_ID, LINE_ID,
                 new UpdateCommandLineRequest(5)))
                 .isInstanceOf(CommandNotFoundException.class);
     }
@@ -589,10 +651,10 @@ class CommandServiceTest {
         Command command = createUnpaidCommand();
         CommandLine otherLine = command.newLine(createOtherEdition(), 1);
         ReflectionTestUtils.setField(otherLine, "id", OTHER_LINE_ID);
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
 
         // Act
-        commandService.removeLine(COMMAND_ID, LINE_ID);
+        commandService.removeLine(USER_ID, COMMAND_ID, LINE_ID);
 
         // Assert
         assertThat(command.getLines()).extracting(CommandLine::getId).containsExactly(OTHER_LINE_ID);
@@ -602,10 +664,10 @@ class CommandServiceTest {
     void removeLine_shouldThrowException_whenItIsTheLastLine() {
         // Arrange
         Command command = createUnpaidCommand();
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.removeLine(COMMAND_ID, LINE_ID))
+        assertThatThrownBy(() -> commandService.removeLine(USER_ID, COMMAND_ID, LINE_ID))
                 .isInstanceOf(CommandMustHaveLinesException.class)
                 .hasMessageContaining(COMMAND_ID);
         assertThat(command.getLines()).hasSize(1);
@@ -617,10 +679,10 @@ class CommandServiceTest {
         Command command = createPaidCommand();
         CommandLine otherLine = command.newLine(createOtherEdition(), 1);
         ReflectionTestUtils.setField(otherLine, "id", OTHER_LINE_ID);
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.removeLine(COMMAND_ID, LINE_ID))
+        assertThatThrownBy(() -> commandService.removeLine(USER_ID, COMMAND_ID, LINE_ID))
                 .isInstanceOf(CommandAlreadyPaidException.class);
         assertThat(command.getLines()).hasSize(2);
     }
@@ -629,10 +691,10 @@ class CommandServiceTest {
     void removeLine_shouldThrowException_whenLineIsNotInCommand() {
         // Arrange
         Command command = createUnpaidCommand();
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.of(command));
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.of(command));
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.removeLine(COMMAND_ID, "unknown-line"))
+        assertThatThrownBy(() -> commandService.removeLine(USER_ID, COMMAND_ID, "unknown-line"))
                 .isInstanceOf(CommandLineNotFoundException.class);
         assertThat(command.getLines()).hasSize(1);
     }
@@ -640,10 +702,20 @@ class CommandServiceTest {
     @Test
     void removeLine_shouldThrowException_whenCommandDoesNotExist() {
         // Arrange
-        when(commandRepository.findById(COMMAND_ID)).thenReturn(Optional.empty());
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, USER_ID)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> commandService.removeLine(COMMAND_ID, LINE_ID))
+        assertThatThrownBy(() -> commandService.removeLine(USER_ID, COMMAND_ID, LINE_ID))
+                .isInstanceOf(CommandNotFoundException.class);
+    }
+
+    @Test
+    void removeLine_shouldThrowException_whenCommandBelongsToAnotherUser() {
+        // Arrange: the command of USER_ID is not found for OTHER_USER_ID
+        when(commandRepository.findByIdAndUserId(COMMAND_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> commandService.removeLine(OTHER_USER_ID, COMMAND_ID, LINE_ID))
                 .isInstanceOf(CommandNotFoundException.class);
     }
 }

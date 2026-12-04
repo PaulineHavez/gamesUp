@@ -1,7 +1,5 @@
 package com.gamesup.security;
 
-import java.util.List;
-
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -24,7 +22,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
         this.userRepository = userRepository;
     }
 
-    /** Loads the user by email, with its BCrypt hash and no authorities (used by Spring Security at login). */
+    /** Loads the user by email, with its BCrypt hash and its role as authority (used by Spring Security at login). */
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) {
@@ -34,7 +32,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
 
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPassword()) // Already hashed with BCrypt
-                .authorities(List.of())
+                .authorities(user.getRole().toAuthority())
                 .build();
     }
 }

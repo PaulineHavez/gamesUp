@@ -4,6 +4,7 @@ import static com.gamesup.TestDataFactory.FIXED_DATE;
 import static com.gamesup.TestDataFactory.GAME_ID;
 import static com.gamesup.TestDataFactory.NOTE_CONTENT;
 import static com.gamesup.TestDataFactory.NOTE_ID;
+import static com.gamesup.TestDataFactory.OTHER_USER_ID;
 import static com.gamesup.TestDataFactory.USER_ID;
 import static com.gamesup.TestDataFactory.createGame;
 import static com.gamesup.TestDataFactory.createNote;
@@ -69,7 +70,7 @@ class NoteServiceTest {
     @Test
     void create_shouldSaveNote_whenGameAndUserExist() {
         // Arrange
-        CreateNoteRequest request = new CreateNoteRequest(USER_ID, NOTE_CONTENT);
+        CreateNoteRequest request = new CreateNoteRequest(NOTE_CONTENT);
         Game game = createGame();
         User user = createUser();
         when(gameService.findGameOrThrow(GAME_ID)).thenReturn(game);
@@ -77,7 +78,7 @@ class NoteServiceTest {
         when(noteRepository.saveAndFlush(any(Note.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        NoteResponse result = noteService.create(GAME_ID, request);
+        NoteResponse result = noteService.create(GAME_ID, USER_ID, request);
 
         // Assert
         ArgumentCaptor<Note> savedNote = ArgumentCaptor.forClass(Note.class);
@@ -92,11 +93,11 @@ class NoteServiceTest {
     @Test
     void create_shouldThrowException_whenGameDoesNotExist() {
         // Arrange
-        CreateNoteRequest request = new CreateNoteRequest(USER_ID, NOTE_CONTENT);
+        CreateNoteRequest request = new CreateNoteRequest(NOTE_CONTENT);
         when(gameService.findGameOrThrow(GAME_ID)).thenThrow(new GameNotFoundException(GAME_ID));
 
         // Act & Assert
-        assertThatThrownBy(() -> noteService.create(GAME_ID, request))
+        assertThatThrownBy(() -> noteService.create(GAME_ID, USER_ID, request))
                 .isInstanceOf(GameNotFoundException.class);
         verifyNoInteractions(userService);
         verify(noteRepository, never()).saveAndFlush(any());
@@ -105,12 +106,12 @@ class NoteServiceTest {
     @Test
     void create_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
-        CreateNoteRequest request = new CreateNoteRequest(USER_ID, NOTE_CONTENT);
+        CreateNoteRequest request = new CreateNoteRequest(NOTE_CONTENT);
         when(gameService.findGameOrThrow(GAME_ID)).thenReturn(createGame());
         when(userService.findUserOrThrow(USER_ID)).thenThrow(new UserNotFoundException(USER_ID));
 
         // Act & Assert
-        assertThatThrownBy(() -> noteService.create(GAME_ID, request))
+        assertThatThrownBy(() -> noteService.create(GAME_ID, USER_ID, request))
                 .isInstanceOf(UserNotFoundException.class);
         verify(noteRepository, never()).saveAndFlush(any());
     }
@@ -281,6 +282,60 @@ class NoteServiceTest {
 
         // Act & Assert
         assertThatThrownBy(() -> noteService.delete(NOTE_ID))
+                .isInstanceOf(NoteNotFoundException.class);
+        verify(noteRepository, never()).delete(any(Note.class));
+    }
+
+    // ---------- updateOwn ----------
+
+    @Test
+    void updateOwn_shouldChangeContent_whenNoteBelongsToAuthor() {
+        // Arrange
+        UpdateNoteRequest request = new UpdateNoteRequest("Even better after a few games");
+        when(noteRepository.findByIdAndUserId(NOTE_ID, USER_ID)).thenReturn(Optional.of(createNote()));
+
+        // Act
+        NoteResponse result = noteService.updateOwn(USER_ID, NOTE_ID, request);
+
+        // Assert
+        assertThat(result.content()).isEqualTo("Even better after a few games");
+        assertThat(result.userId()).isEqualTo(USER_ID);
+    }
+
+    @Test
+    void updateOwn_shouldThrowException_whenNoteBelongsToAnotherUser() {
+        // Arrange: the note of USER_ID is not found for OTHER_USER_ID
+        UpdateNoteRequest request = new UpdateNoteRequest("Not my note");
+        when(noteRepository.findByIdAndUserId(NOTE_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> noteService.updateOwn(OTHER_USER_ID, NOTE_ID, request))
+                .isInstanceOf(NoteNotFoundException.class)
+                .hasMessageContaining(NOTE_ID);
+    }
+
+    // ---------- deleteOwn ----------
+
+    @Test
+    void deleteOwn_shouldDeleteNote_whenNoteBelongsToAuthor() {
+        // Arrange
+        Note note = createNote();
+        when(noteRepository.findByIdAndUserId(NOTE_ID, USER_ID)).thenReturn(Optional.of(note));
+
+        // Act
+        noteService.deleteOwn(USER_ID, NOTE_ID);
+
+        // Assert
+        verify(noteRepository).delete(note);
+    }
+
+    @Test
+    void deleteOwn_shouldThrowException_whenNoteBelongsToAnotherUser() {
+        // Arrange: the note of USER_ID is not found for OTHER_USER_ID
+        when(noteRepository.findByIdAndUserId(NOTE_ID, OTHER_USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> noteService.deleteOwn(OTHER_USER_ID, NOTE_ID))
                 .isInstanceOf(NoteNotFoundException.class);
         verify(noteRepository, never()).delete(any(Note.class));
     }

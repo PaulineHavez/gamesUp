@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gamesup.user.dto.CreateUserRequest;
 import com.gamesup.user.dto.UpdateUserRequest;
+import com.gamesup.user.dto.UpdateUserRoleRequest;
 import com.gamesup.user.dto.UserResponse;
 import com.gamesup.user.exception.EmailAlreadyUsedException;
 import com.gamesup.user.exception.UserNotFoundException;
@@ -67,6 +68,16 @@ public class UserService {
 
         // Managed entity: dirty checking writes the changes. Flush now because @UpdateTimestamp
         // is only refreshed at flush time, otherwise the response would show the previous updatedAt
+        userRepository.flush();
+        return userMapper.toResponse(user);
+    }
+
+    /** Gives the user a new role; it is in their access token from their next login or refresh. */
+    @Transactional
+    public UserResponse changeRole(String id, UpdateUserRoleRequest request) {
+        User user = findUserOrThrow(id);
+        user.setRole(request.role());
+        // Flush now: @UpdateTimestamp is only refreshed at flush time
         userRepository.flush();
         return userMapper.toResponse(user);
     }

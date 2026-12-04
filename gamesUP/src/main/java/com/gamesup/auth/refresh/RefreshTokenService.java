@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gamesup.user.User;
 import com.gamesup.user.UserCredentialsChangedEvent;
-import com.gamesup.user.UserRepository;
 
 /** Creates, rotates and revokes the refresh tokens. */
 @Service
@@ -30,31 +29,21 @@ public class RefreshTokenService {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final RefreshTokenRepository refreshTokenRepository;
-    private final UserRepository userRepository;
     private final RefreshTokenProperties refreshTokenProperties;
 
-    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository, UserRepository userRepository,
+    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository,
             RefreshTokenProperties refreshTokenProperties) {
         this.refreshTokenRepository = refreshTokenRepository;
-        this.userRepository = userRepository;
         this.refreshTokenProperties = refreshTokenProperties;
     }
 
-    /** Result of a rotation: the email of the token owner and the new clear token. */
-    public record Rotation(String email, String newRawToken) {
+    /** Result of a rotation: the id of the token owner and the new clear token. */
+    public record Rotation(String userId, String newRawToken) {
     }
 
     /** Lifetime of a refresh token. */
     public Duration getRefreshTokenExpiration() {
         return refreshTokenProperties.expiration();
-    }
-
-    /** Creates a refresh token for the user and returns its clear value (256 random bits, Base64 URL). */
-    @Transactional
-    public String create(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("No user matches the authenticated email"));
-        return createFor(user);
     }
 
     /**
@@ -79,7 +68,7 @@ public class RefreshTokenService {
         }
 
         currentToken.revoke();
-        return new Rotation(user.getEmail(), createFor(user));
+        return new Rotation(user.getId(), create(user));
     }
 
     /** Revokes the given refresh token, if it exists. */
@@ -100,8 +89,9 @@ public class RefreshTokenService {
         refreshTokenRepository.findAllByUserIdAndRevokedFalse(userId).forEach(RefreshToken::revoke);
     }
 
-    /** Saves the hash of a new random token for the user and returns the clear token. */
-    private String createFor(User user) {
+    /** Creates a refresh token for the user and returns its clear value (256 random bits, Base64 URL). */
+    @Transactional
+    public String create(User user) {
         byte[] randomBytes = new byte[TOKEN_SIZE_IN_BYTES];
         SECURE_RANDOM.nextBytes(randomBytes);
         String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);

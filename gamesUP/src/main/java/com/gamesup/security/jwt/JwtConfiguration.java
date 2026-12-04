@@ -17,6 +17,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -50,6 +52,19 @@ public class JwtConfiguration {
         // Default validators check "exp" and "nbf"; the issuer check rejects tokens issued by someone else
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(jwtProperties.issuer()));
         return decoder;
+    }
+
+    /** Reads the authorities from the "roles" claim as they are, so hasRole("ADMIN") works (used by Spring Security). */
+    @Bean
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter.setAuthoritiesClaimName(JwtService.ROLES_CLAIM);
+        // Add no prefix: the claim already holds "ROLE_ADMIN" (the default would add "SCOPE_")
+        authoritiesConverter.setAuthorityPrefix("");
+
+        JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
+        authenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        return authenticationConverter;
     }
 
     /** Reads the public key from its PEM file (X.509 format, "-----BEGIN PUBLIC KEY-----"). */

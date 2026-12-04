@@ -33,6 +33,9 @@ public final class TestDataFactory {
     public static final String USER_PASSWORD = "password123";
     public static final String USER_PHONE = "0600000000";
 
+    /** Another signed-in user: used to check that a user cannot reach the data of USER_ID. */
+    public static final String OTHER_USER_ID = "user-2";
+
     public static final String CATEGORY_ID = "category-1";
     public static final String CATEGORY_NAME = "Strategy";
     public static final String CATEGORY_DESCRIPTION = "Games where planning matters";
