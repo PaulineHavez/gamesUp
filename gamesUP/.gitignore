@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Keys ###
+# Never commit a private key
+*.pem
+*.key

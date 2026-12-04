@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,18 +19,19 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
     public UserResponse create(CreateUserRequest request) {
         ensureEmailAvailable(request.email());
         User user = userMapper.toEntity(request);
-        // TODO: hash password when Spring Security will be used
-        user.setPassword(request.password());
+        user.setPassword(passwordEncoder.encode(request.password()));
         // Flush now: Hibernate fills @CreationTimestamp/@UpdateTimestamp at flush time,
         // so a plain save() would return null createdAt/updatedAt in the response
         return userMapper.toResponse(userRepository.saveAndFlush(user));
@@ -53,8 +55,7 @@ public class UserService {
             ensureEmailAvailable(request.email());
         }
         if (request.password() != null) {
-            // TODO: hash password when Spring Security will be used
-            user.setPassword(request.password());
+            user.setPassword(passwordEncoder.encode(request.password()));
         }
         userMapper.updateEntity(user, request);
 
@@ -71,9 +72,8 @@ public class UserService {
     @Transactional
     public void anonymize(String id) {
         User user = findUserOrThrow(id);
-        // Random value nobody knows: the anonymized account can no longer log in
-        // TODO: hash it like the other passwords once Spring Security is set up
-        user.anonymize(UUID.randomUUID().toString());
+        // Replace the password with a hashed random value: the account can no longer log in
+        user.anonymize(passwordEncoder.encode(UUID.randomUUID().toString()));
         // Managed entity: dirty checking writes the changes at commit
     }
 

@@ -26,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.gamesup.user.dto.CreateUserRequest;
 import com.gamesup.user.dto.UpdateUserRequest;
@@ -39,6 +40,9 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     // Real mapper: it has no dependency, so the tests also check the actual mapping
     private final UserMapper userMapper = new UserMapper();
 
@@ -46,7 +50,7 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, userMapper);
+        userService = new UserService(userRepository, userMapper, passwordEncoder);
     }
 
     // ---------- create ----------
@@ -58,6 +62,7 @@ class UserServiceTest {
                 "Dupont", "Jean", USER_EMAIL, "secret456", null, "0600000000");
         when(userRepository.existsByEmail(USER_EMAIL)).thenReturn(false);
         when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(passwordEncoder.encode("secret456")).thenReturn("hashed-secret456");
 
         // Act
         UserResponse result = userService.create(request);
@@ -65,7 +70,7 @@ class UserServiceTest {
         // Assert
         ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
         verify(userRepository).saveAndFlush(savedUser.capture());
-        assertThat(savedUser.getValue().getPassword()).isEqualTo("secret456");
+        assertThat(savedUser.getValue().getPassword()).isEqualTo("hashed-secret456");
         assertThat(savedUser.getValue().getRole()).isEqualTo(Role.CLIENT);
         assertThat(result.lastName()).isEqualTo("Dupont");
         assertThat(result.firstName()).isEqualTo("Jean");
@@ -157,13 +162,14 @@ class UserServiceTest {
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail(newEmail)).thenReturn(false);
+        when(passwordEncoder.encode("newPassword1")).thenReturn("hashed-newPassword1");
 
         // Act
         UserResponse result = userService.update(USER_ID, request);
 
         // Assert
         verify(userRepository).flush();
-        assertThat(user.getPassword()).isEqualTo("newPassword1");
+        assertThat(user.getPassword()).isEqualTo("hashed-newPassword1");
         assertThat(result.firstName()).isEqualTo("Updated");
         assertThat(result.email()).isEqualTo(newEmail);
         assertThat(result.lastName()).isEqualTo("Dupont");
@@ -239,6 +245,7 @@ class UserServiceTest {
         // Arrange
         User user = createUser();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(passwordEncoder.encode(anyString())).thenReturn("hashed-random-password");
 
         // Act
         userService.anonymize(USER_ID);
@@ -248,7 +255,7 @@ class UserServiceTest {
         assertThat(user.getFirstName()).isEqualTo(User.ANONYMIZED_NAME);
         assertThat(user.getEmail()).isEqualTo("anonymized-" + USER_ID + "@gamesup.invalid");
         assertThat(user.getPhone()).isNull();
-        assertThat(user.getPassword()).isNotEqualTo(USER_PASSWORD);
+        assertThat(user.getPassword()).isEqualTo("hashed-random-password");
         // The row is kept: commands and notes still reference it
         verify(userRepository, never()).delete(any(User.class));
     }
