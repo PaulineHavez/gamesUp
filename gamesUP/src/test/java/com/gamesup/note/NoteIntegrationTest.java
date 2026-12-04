@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.gamesup.game.Game;
 import com.gamesup.user.User;
 import com.jayway.jsonpath.JsonPath;
@@ -47,6 +48,9 @@ class NoteIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private NoteRepository noteRepository;
 
     private User client;
@@ -60,9 +64,9 @@ class NoteIntegrationTest {
     void setUp() {
         client = dataFactory.createClient();
         otherClient = dataFactory.createOtherClient();
-        clientToken = dataFactory.bearerTokenFor(client);
-        otherClientToken = dataFactory.bearerTokenFor(otherClient);
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        clientToken = tokens.bearerTokenFor(client);
+        otherClientToken = tokens.bearerTokenFor(otherClient);
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
         game = dataFactory.createGame();
     }
 

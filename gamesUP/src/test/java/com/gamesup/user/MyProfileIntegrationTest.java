@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 
 import jakarta.servlet.http.Cookie;
 
@@ -42,6 +43,9 @@ class MyProfileIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private UserRepository userRepository;
 
     private User client;
@@ -50,7 +54,7 @@ class MyProfileIntegrationTest {
     @BeforeEach
     void setUp() {
         client = dataFactory.createClient();
-        clientToken = dataFactory.bearerTokenFor(client);
+        clientToken = tokens.bearerTokenFor(client);
     }
 
     /** Sends a profile change of the client with the given JSON body. */

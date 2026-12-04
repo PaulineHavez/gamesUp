@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.gamesup.game.Edition;
 import com.gamesup.stock.StockRepository;
 import com.gamesup.user.User;
@@ -48,6 +49,9 @@ class CommandIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private CommandRepository commandRepository;
 
     @Autowired
@@ -63,10 +67,10 @@ class CommandIntegrationTest {
     @BeforeEach
     void setUp() {
         client = dataFactory.createClient();
-        clientToken = dataFactory.bearerTokenFor(client);
+        clientToken = tokens.bearerTokenFor(client);
         otherClient = dataFactory.createOtherClient();
-        otherClientToken = dataFactory.bearerTokenFor(otherClient);
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        otherClientToken = tokens.bearerTokenFor(otherClient);
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
         edition = dataFactory.createEdition();
     }
 

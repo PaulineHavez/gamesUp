@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.gamesup.category.Category;
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.gamesup.user.User;
 import com.jayway.jsonpath.JsonPath;
 
@@ -40,13 +41,16 @@ class GameIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private GameRepository gameRepository;
 
     private String adminToken;
 
     @BeforeEach
     void setUp() {
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
     }
 
     /** Sends a creation request as admin with the given JSON body. */
@@ -107,7 +111,7 @@ class GameIntegrationTest {
     void create_shouldReturn403_whenUserIsClient() throws Exception {
         // Arrange
         Category category = dataFactory.createCategory();
-        String clientToken = dataFactory.bearerTokenFor(dataFactory.createClient());
+        String clientToken = tokens.bearerTokenFor(dataFactory.createClient());
         long gameCountBefore = gameRepository.count();
 
         // Act

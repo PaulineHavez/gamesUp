@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.jayway.jsonpath.JsonPath;
 
 /** Integration tests for the publishers: real controller, service, security and MySQL container. */
@@ -38,13 +39,16 @@ class PublisherIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private PublisherRepository publisherRepository;
 
     private String adminToken;
 
     @BeforeEach
     void setUp() {
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
     }
 
     /** Sends a creation request as admin with the given name and SIRET number. */
@@ -179,7 +183,7 @@ class PublisherIntegrationTest {
     void delete_shouldReturn403_whenUserIsClient() throws Exception {
         // Arrange
         Publisher publisher = dataFactory.createPublisher();
-        String clientToken = dataFactory.bearerTokenFor(dataFactory.createClient());
+        String clientToken = tokens.bearerTokenFor(dataFactory.createClient());
 
         // Act
         ResultActions response = mockMvc.perform(delete(PUBLISHER_URL, publisher.getId())

@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.gamesup.publisher.Publisher;
 import com.jayway.jsonpath.JsonPath;
 
@@ -39,6 +40,9 @@ class EditionIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private EditionRepository editionRepository;
 
     private String adminToken;
@@ -47,7 +51,7 @@ class EditionIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
         game = dataFactory.createGame();
         publisher = dataFactory.createPublisher();
     }

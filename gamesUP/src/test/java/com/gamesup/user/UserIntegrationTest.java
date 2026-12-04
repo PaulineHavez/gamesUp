@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.jayway.jsonpath.JsonPath;
 
 /**
@@ -45,6 +46,9 @@ class UserIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
@@ -54,7 +58,7 @@ class UserIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
     }
 
     /** Sends a sign-up request without token, with the given email. */
@@ -162,7 +166,7 @@ class UserIntegrationTest {
 
         // Act
         ResultActions response = mockMvc.perform(get(USER_URL, otherClient.getId())
-                .header(HttpHeaders.AUTHORIZATION, dataFactory.bearerTokenFor(client)));
+                .header(HttpHeaders.AUTHORIZATION, tokens.bearerTokenFor(client)));
 
         // Assert
         response.andExpect(status().isForbidden());
@@ -220,7 +224,7 @@ class UserIntegrationTest {
 
         // Act
         ResultActions response = mockMvc.perform(put("/api/users/{id}/role", client.getId())
-                .header(HttpHeaders.AUTHORIZATION, dataFactory.bearerTokenFor(client))
+                .header(HttpHeaders.AUTHORIZATION, tokens.bearerTokenFor(client))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"role": "ADMIN"}

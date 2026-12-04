@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.gamesup.game.Game;
 import com.jayway.jsonpath.JsonPath;
 
@@ -41,13 +42,16 @@ class AuthorIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private AuthorRepository authorRepository;
 
     private String adminToken;
 
     @BeforeEach
     void setUp() {
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
     }
 
     /** Links the game to the author, as admin. */
@@ -152,7 +156,7 @@ class AuthorIntegrationTest {
         // Arrange
         Author author = dataFactory.createAuthor();
         Game game = dataFactory.createGame();
-        String clientToken = dataFactory.bearerTokenFor(dataFactory.createClient());
+        String clientToken = tokens.bearerTokenFor(dataFactory.createClient());
 
         // Act
         ResultActions response = mockMvc.perform(put(AUTHOR_GAME_URL, author.getId(), game.getId())

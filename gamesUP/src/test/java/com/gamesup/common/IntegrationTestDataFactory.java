@@ -20,7 +20,6 @@ import com.gamesup.note.Note;
 import com.gamesup.note.NoteRepository;
 import com.gamesup.publisher.Publisher;
 import com.gamesup.publisher.PublisherRepository;
-import com.gamesup.security.jwt.JwtService;
 import com.gamesup.stock.Stock;
 import com.gamesup.stock.StockRepository;
 import com.gamesup.user.Role;
@@ -28,7 +27,7 @@ import com.gamesup.user.User;
 import com.gamesup.user.UserRepository;
 
 /**
- * Saves valid entities in the test database for the integration tests, and signs real access tokens.
+ * Saves valid entities in the test database for the integration tests.
  * <p>
  * Found by the component scan of the application (it is under com.gamesup): every integration test
  * gets it without extra configuration, so they all share the same cached Spring context.
@@ -55,7 +54,6 @@ public class IntegrationTestDataFactory {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
     private final CategoryRepository categoryRepository;
     private final GameRepository gameRepository;
     private final PublisherRepository publisherRepository;
@@ -66,13 +64,12 @@ public class IntegrationTestDataFactory {
     private final NoteRepository noteRepository;
 
     public IntegrationTestDataFactory(UserRepository userRepository, PasswordEncoder passwordEncoder,
-            JwtService jwtService, CategoryRepository categoryRepository, GameRepository gameRepository,
+            CategoryRepository categoryRepository, GameRepository gameRepository,
             PublisherRepository publisherRepository, EditionRepository editionRepository,
             StockRepository stockRepository, AuthorRepository authorRepository,
             CommandRepository commandRepository, NoteRepository noteRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
         this.categoryRepository = categoryRepository;
         this.gameRepository = gameRepository;
         this.publisherRepository = publisherRepository;
@@ -83,7 +80,7 @@ public class IntegrationTestDataFactory {
         this.noteRepository = noteRepository;
     }
 
-    // ---------- users and tokens ----------
+    // ---------- users ----------
 
     /** Saves a client with the default email and a BCrypt password. */
     public User createClient() {
@@ -103,11 +100,6 @@ public class IntegrationTestDataFactory {
     private User createUser(String email, Role role) {
         return userRepository.save(new User(null, "Dupont", "Jean", email, passwordEncoder.encode(USER_PASSWORD),
                 role, "0600000000", null, null));
-    }
-
-    /** Returns the Authorization header value of the user: a real token signed with the test key. */
-    public String bearerTokenFor(User user) {
-        return "Bearer " + jwtService.generateAccessToken(user.getId(), user.getEmail(), user.getRole());
     }
 
     // ---------- catalog ----------

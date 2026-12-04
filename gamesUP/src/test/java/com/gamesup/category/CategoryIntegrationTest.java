@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.jayway.jsonpath.JsonPath;
 
 /**
@@ -44,6 +45,9 @@ class CategoryIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private CategoryRepository categoryRepository;
 
     private String adminToken;
@@ -51,8 +55,8 @@ class CategoryIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
-        clientToken = dataFactory.bearerTokenFor(dataFactory.createClient());
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
+        clientToken = tokens.bearerTokenFor(dataFactory.createClient());
     }
 
     /** Sends a creation request with the given token (none if null) and JSON body. */

@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.gamesup.common.IntegrationTest;
 import com.gamesup.common.IntegrationTestDataFactory;
+import com.gamesup.common.IntegrationTestTokens;
 import com.gamesup.game.Edition;
 
 /**
@@ -38,6 +39,9 @@ class StockIntegrationTest {
     private IntegrationTestDataFactory dataFactory;
 
     @Autowired
+    private IntegrationTestTokens tokens;
+
+    @Autowired
     private StockRepository stockRepository;
 
     private String adminToken;
@@ -45,7 +49,7 @@ class StockIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        adminToken = dataFactory.bearerTokenFor(dataFactory.createAdmin());
+        adminToken = tokens.bearerTokenFor(dataFactory.createAdmin());
         edition = dataFactory.createEdition();
     }
 
@@ -139,7 +143,7 @@ class StockIntegrationTest {
     void getByEdition_shouldReturn403_whenUserIsClient() throws Exception {
         // Arrange: the catalog is public, but not its stock
         dataFactory.createStock(edition, STOCK_QUANTITY);
-        String clientToken = dataFactory.bearerTokenFor(dataFactory.createClient());
+        String clientToken = tokens.bearerTokenFor(dataFactory.createClient());
 
         // Act
         ResultActions response = mockMvc.perform(get(STOCK_URL, edition.getId())
