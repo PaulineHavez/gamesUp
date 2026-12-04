@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -31,6 +32,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.gamesup.user.dto.CreateUserRequest;
 import com.gamesup.user.dto.UpdateUserRequest;
+import com.gamesup.user.dto.UpdateUserRoleRequest;
 import com.gamesup.user.dto.UserResponse;
 import com.gamesup.user.exception.EmailAlreadyUsedException;
 import com.gamesup.user.exception.UserNotFoundException;
@@ -242,6 +244,61 @@ class UserServiceTest {
                 .isInstanceOf(UserNotFoundException.class);
     }
 
+    @Test
+    void update_shouldEndUserSessions_whenPasswordChanges() {
+        // Arrange
+        UpdateUserRequest request = new UpdateUserRequest(null, null, null, "newPassword1", null);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(createUser()));
+        when(passwordEncoder.encode("newPassword1")).thenReturn("hashed-newPassword1");
+
+        // Act
+        userService.update(USER_ID, request);
+
+        // Assert
+        verify(eventPublisher).publishEvent(new UserCredentialsChangedEvent(USER_ID));
+    }
+
+    @Test
+    void update_shouldKeepUserSessions_whenPasswordIsUnchanged() {
+        // Arrange
+        UpdateUserRequest request = new UpdateUserRequest(null, null, null, null, "0611111111");
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(createUser()));
+
+        // Act
+        userService.update(USER_ID, request);
+
+        // Assert
+        verifyNoInteractions(eventPublisher);
+    }
+
+    // ---------- changeRole ----------
+
+    @Test
+    void changeRole_shouldGiveNewRole_whenUserExists() {
+        // Arrange
+        User user = createUser();
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+        // Act
+        UserResponse result = userService.changeRole(USER_ID, new UpdateUserRoleRequest(Role.ADMIN));
+
+        // Assert
+        assertThat(user.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(result.role()).isEqualTo(Role.ADMIN);
+        assertThat(result.email()).isEqualTo(USER_EMAIL);
+    }
+
+    @Test
+    void changeRole_shouldThrowException_whenUserDoesNotExist() {
+        // Arrange
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> userService.changeRole(USER_ID, new UpdateUserRoleRequest(Role.ADMIN)))
+                .isInstanceOf(UserNotFoundException.class)
+                .hasMessageContaining(USER_ID);
+    }
+
     // ---------- anonymize ----------
 
     @Test
@@ -265,6 +322,19 @@ class UserServiceTest {
     }
 
     @Test
+    void anonymize_shouldEndUserSessions_whenUserExists() {
+        // Arrange
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(createUser()));
+        when(passwordEncoder.encode(anyString())).thenReturn("hashed-random-password");
+
+        // Act
+        userService.anonymize(USER_ID);
+
+        // Assert
+        verify(eventPublisher).publishEvent(new UserCredentialsChangedEvent(USER_ID));
+    }
+
+    @Test
     void anonymize_shouldThrowException_whenUserDoesNotExist() {
         // Arrange
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
@@ -272,5 +342,31 @@ class UserServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> userService.anonymize(USER_ID))
                 .isInstanceOf(UserNotFoundException.class);
+    }
+
+    // ---------- findUserOrThrow ----------
+
+    @Test
+    void findUserOrThrow_shouldReturnEntity_whenUserExists() {
+        // Arrange
+        User user = createUser();
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+        // Act
+        User result = userService.findUserOrThrow(USER_ID);
+
+        // Assert
+        assertThat(result).isSameAs(user);
+    }
+
+    @Test
+    void findUserOrThrow_shouldThrowException_whenUserDoesNotExist() {
+        // Arrange
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> userService.findUserOrThrow(USER_ID))
+                .isInstanceOf(UserNotFoundException.class)
+                .hasMessageContaining(USER_ID);
     }
 }

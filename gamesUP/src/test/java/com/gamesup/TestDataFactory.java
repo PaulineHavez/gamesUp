@@ -3,6 +3,7 @@ package com.gamesup;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.gamesup.author.Author;
@@ -74,6 +75,14 @@ public final class TestDataFactory {
     public static User createUser() {
         return new User(USER_ID, USER_LAST_NAME, USER_FIRST_NAME, USER_EMAIL, USER_PASSWORD,
                 Role.CLIENT, USER_PHONE, FIXED_DATE, FIXED_DATE);
+    }
+
+    /** Builds the Jwt that Spring gives to a controller for the given user, without any Spring context. */
+    public static Jwt createJwt(String userId) {
+        return Jwt.withTokenValue("test-token")
+                .header("alg", "RS256")
+                .subject(userId)
+                .build();
     }
 
     // ---------- category, game, publisher ----------
