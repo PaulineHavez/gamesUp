@@ -35,8 +35,9 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(rules -> rules
                         // Open /error: otherwise a failing anonymous request gets a 401 instead of the real error
                         .requestMatchers("/error").permitAll()
-                        // Open the JSON login endpoint (no httpBasic nor formLogin)
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        // Open the JSON auth endpoints (no httpBasic nor formLogin): refresh and logout use the cookie, not a Bearer token
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout")
+                                .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .anyRequest().authenticated())
                 // Check the Bearer token of every request: missing or invalid gives a 401

@@ -2,6 +2,7 @@ package com.gamesup.user;
 
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,11 +21,14 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder,
+            ApplicationEventPublisher eventPublisher) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -56,6 +60,8 @@ public class UserService {
         }
         if (request.password() != null) {
             user.setPassword(passwordEncoder.encode(request.password()));
+            // End the user's sessions: a stolen refresh token must not survive a password change
+            eventPublisher.publishEvent(new UserCredentialsChangedEvent(user.getId()));
         }
         userMapper.updateEntity(user, request);
 
@@ -74,6 +80,8 @@ public class UserService {
         User user = findUserOrThrow(id);
         // Replace the password with a hashed random value: the account can no longer log in
         user.anonymize(passwordEncoder.encode(UUID.randomUUID().toString()));
+        // End the user's sessions: the anonymized account must not keep a valid refresh token
+        eventPublisher.publishEvent(new UserCredentialsChangedEvent(user.getId()));
         // Managed entity: dirty checking writes the changes at commit
     }
 
