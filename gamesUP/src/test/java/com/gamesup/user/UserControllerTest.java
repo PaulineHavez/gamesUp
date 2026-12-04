@@ -1,12 +1,12 @@
 package com.gamesup.user;
 
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.USER_EMAIL;
-import static com.gamesup.TestDataFactory.USER_FIRST_NAME;
-import static com.gamesup.TestDataFactory.USER_ID;
-import static com.gamesup.TestDataFactory.USER_LAST_NAME;
-import static com.gamesup.TestDataFactory.USER_PASSWORD;
-import static com.gamesup.TestDataFactory.USER_PHONE;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.USER_EMAIL;
+import static com.gamesup.common.TestDataFactory.USER_FIRST_NAME;
+import static com.gamesup.common.TestDataFactory.USER_ID;
+import static com.gamesup.common.TestDataFactory.USER_LAST_NAME;
+import static com.gamesup.common.TestDataFactory.USER_PASSWORD;
+import static com.gamesup.common.TestDataFactory.USER_PHONE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -29,7 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.gamesup.CurrentHttpRequest;
+import com.gamesup.common.CurrentHttpRequest;
 import com.gamesup.user.dto.CreateUserRequest;
 import com.gamesup.user.dto.UpdateUserRequest;
 import com.gamesup.user.dto.UpdateUserRoleRequest;

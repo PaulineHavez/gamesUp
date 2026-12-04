@@ -1,15 +1,15 @@
 package com.gamesup.game;
 
-import static com.gamesup.TestDataFactory.EDITION_EAN;
-import static com.gamesup.TestDataFactory.EDITION_ID;
-import static com.gamesup.TestDataFactory.EDITION_LANGUAGE;
-import static com.gamesup.TestDataFactory.EDITION_PRICE;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.GAME_ID;
-import static com.gamesup.TestDataFactory.PUBLISHER_ID;
-import static com.gamesup.TestDataFactory.createEdition;
-import static com.gamesup.TestDataFactory.createGame;
-import static com.gamesup.TestDataFactory.createPublisher;
+import static com.gamesup.common.TestDataFactory.EDITION_EAN;
+import static com.gamesup.common.TestDataFactory.EDITION_ID;
+import static com.gamesup.common.TestDataFactory.EDITION_LANGUAGE;
+import static com.gamesup.common.TestDataFactory.EDITION_PRICE;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.GAME_ID;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_ID;
+import static com.gamesup.common.TestDataFactory.createEdition;
+import static com.gamesup.common.TestDataFactory.createGame;
+import static com.gamesup.common.TestDataFactory.createPublisher;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;

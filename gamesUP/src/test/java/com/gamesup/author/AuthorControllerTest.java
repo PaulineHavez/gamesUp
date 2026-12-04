@@ -1,9 +1,9 @@
 package com.gamesup.author;
 
-import static com.gamesup.TestDataFactory.AUTHOR_ID;
-import static com.gamesup.TestDataFactory.AUTHOR_NAME;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.GAME_ID;
+import static com.gamesup.common.TestDataFactory.AUTHOR_ID;
+import static com.gamesup.common.TestDataFactory.AUTHOR_NAME;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.GAME_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -26,11 +26,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.gamesup.CurrentHttpRequest;
 import com.gamesup.author.dto.AuthorResponse;
 import com.gamesup.author.dto.CreateAuthorRequest;
 import com.gamesup.author.dto.UpdateAuthorRequest;
 import com.gamesup.author.exception.AuthorNotFoundException;
+import com.gamesup.common.CurrentHttpRequest;
 import com.gamesup.game.exception.GameNotFoundException;
 
 @ExtendWith(MockitoExtension.class)

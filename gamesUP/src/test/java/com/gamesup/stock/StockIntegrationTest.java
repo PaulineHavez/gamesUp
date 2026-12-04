@@ -12,29 +12,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.gamesup.IntegrationTestDataFactory;
-import com.gamesup.TestcontainersConfiguration;
+import com.gamesup.common.IntegrationTest;
+import com.gamesup.common.IntegrationTestDataFactory;
 import com.gamesup.game.Edition;
 
 /**
  * Integration tests for the stock of an edition: real controller, service, security and MySQL container.
  * The stock is reserved to admins, even for reading.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
-@Transactional // Roll back after each test: tests stay independent
+@IntegrationTest
 class StockIntegrationTest {
 
     private static final String STOCK_URL = "/api/editions/{editionId}/stock";

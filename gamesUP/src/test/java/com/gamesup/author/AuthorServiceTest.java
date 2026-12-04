@@ -1,11 +1,11 @@
 package com.gamesup.author;
 
-import static com.gamesup.TestDataFactory.AUTHOR_ID;
-import static com.gamesup.TestDataFactory.AUTHOR_NAME;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.GAME_ID;
-import static com.gamesup.TestDataFactory.createAuthor;
-import static com.gamesup.TestDataFactory.createGame;
+import static com.gamesup.common.TestDataFactory.AUTHOR_ID;
+import static com.gamesup.common.TestDataFactory.AUTHOR_NAME;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.GAME_ID;
+import static com.gamesup.common.TestDataFactory.createAuthor;
+import static com.gamesup.common.TestDataFactory.createGame;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;

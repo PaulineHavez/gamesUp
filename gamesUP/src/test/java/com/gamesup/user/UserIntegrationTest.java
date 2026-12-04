@@ -1,7 +1,8 @@
 package com.gamesup.user;
 
-import static com.gamesup.IntegrationTestDataFactory.CLIENT_EMAIL;
-import static com.gamesup.IntegrationTestDataFactory.USER_PASSWORD;
+import static com.gamesup.common.AuthTestRequests.performLogin;
+import static com.gamesup.common.IntegrationTestDataFactory.CLIENT_EMAIL;
+import static com.gamesup.common.IntegrationTestDataFactory.USER_PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -14,31 +15,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.gamesup.IntegrationTestDataFactory;
-import com.gamesup.TestcontainersConfiguration;
+import com.gamesup.common.IntegrationTest;
+import com.gamesup.common.IntegrationTestDataFactory;
 import com.jayway.jsonpath.JsonPath;
 
 /**
  * Integration tests for the user accounts: public sign-up, and the admin routes by id.
  * Real controller, service, security, password encoder and MySQL container.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
-@Transactional // Roll back after each test: tests stay independent
+@IntegrationTest
 class UserIntegrationTest {
 
     private static final String USERS_URL = "/api/users";
@@ -74,15 +66,6 @@ class UserIntegrationTest {
                         """.formatted(email, NEW_USER_PASSWORD)));
     }
 
-    /** Sends a login request and returns its response. */
-    private ResultActions performLogin(String email, String password) throws Exception {
-        return mockMvc.perform(post("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"email": "%s", "password": "%s"}
-                        """.formatted(email, password)));
-    }
-
     // ---------- create (sign-up) ----------
 
     @Test
@@ -110,7 +93,7 @@ class UserIntegrationTest {
         performSignUp(NEW_USER_EMAIL).andExpect(status().isCreated());
 
         // Act
-        ResultActions response = performLogin(NEW_USER_EMAIL, NEW_USER_PASSWORD);
+        ResultActions response = performLogin(mockMvc, NEW_USER_EMAIL, NEW_USER_PASSWORD);
 
         // Assert
         response.andExpect(status().isOk())
@@ -281,6 +264,6 @@ class UserIntegrationTest {
         User anonymizedUser = userRepository.findById(client.getId()).orElseThrow();
         assertThat(anonymizedUser.getEmail()).isNotEqualTo(CLIENT_EMAIL);
         assertThat(anonymizedUser.getLastName()).isEqualTo(User.ANONYMIZED_NAME);
-        performLogin(CLIENT_EMAIL, USER_PASSWORD).andExpect(status().isUnauthorized());
+        performLogin(mockMvc, CLIENT_EMAIL, USER_PASSWORD).andExpect(status().isUnauthorized());
     }
 }

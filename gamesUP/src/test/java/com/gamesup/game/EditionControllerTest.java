@@ -1,12 +1,12 @@
 package com.gamesup.game;
 
-import static com.gamesup.TestDataFactory.EDITION_EAN;
-import static com.gamesup.TestDataFactory.EDITION_ID;
-import static com.gamesup.TestDataFactory.EDITION_LANGUAGE;
-import static com.gamesup.TestDataFactory.EDITION_PRICE;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.GAME_ID;
-import static com.gamesup.TestDataFactory.PUBLISHER_ID;
+import static com.gamesup.common.TestDataFactory.EDITION_EAN;
+import static com.gamesup.common.TestDataFactory.EDITION_ID;
+import static com.gamesup.common.TestDataFactory.EDITION_LANGUAGE;
+import static com.gamesup.common.TestDataFactory.EDITION_PRICE;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.GAME_ID;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -29,7 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.gamesup.CurrentHttpRequest;
+import com.gamesup.common.CurrentHttpRequest;
 import com.gamesup.game.dto.CreateEditionRequest;
 import com.gamesup.game.dto.EditionResponse;
 import com.gamesup.game.dto.UpdateEditionRequest;

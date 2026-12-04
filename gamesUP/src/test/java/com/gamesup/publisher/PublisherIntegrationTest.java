@@ -1,8 +1,8 @@
 package com.gamesup.publisher;
 
-import static com.gamesup.IntegrationTestDataFactory.EDITION_EAN;
-import static com.gamesup.IntegrationTestDataFactory.PUBLISHER_NAME;
-import static com.gamesup.IntegrationTestDataFactory.PUBLISHER_SIRET_NUMBER;
+import static com.gamesup.common.IntegrationTestDataFactory.EDITION_EAN;
+import static com.gamesup.common.IntegrationTestDataFactory.PUBLISHER_NAME;
+import static com.gamesup.common.IntegrationTestDataFactory.PUBLISHER_SIRET_NUMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -14,27 +14,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.gamesup.IntegrationTestDataFactory;
-import com.gamesup.TestcontainersConfiguration;
+import com.gamesup.common.IntegrationTest;
+import com.gamesup.common.IntegrationTestDataFactory;
 import com.jayway.jsonpath.JsonPath;
 
 /** Integration tests for the publishers: real controller, service, security and MySQL container. */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
-@Transactional // Roll back after each test: tests stay independent
+@IntegrationTest
 class PublisherIntegrationTest {
 
     private static final String PUBLISHERS_URL = "/api/publishers";

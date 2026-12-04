@@ -1,7 +1,7 @@
 package com.gamesup.game;
 
-import static com.gamesup.IntegrationTestDataFactory.CATEGORY_NAME;
-import static com.gamesup.IntegrationTestDataFactory.GAME_NAME;
+import static com.gamesup.common.IntegrationTestDataFactory.CATEGORY_NAME;
+import static com.gamesup.common.IntegrationTestDataFactory.GAME_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -14,29 +14,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.gamesup.IntegrationTestDataFactory;
-import com.gamesup.TestcontainersConfiguration;
 import com.gamesup.category.Category;
+import com.gamesup.common.IntegrationTest;
+import com.gamesup.common.IntegrationTestDataFactory;
 import com.gamesup.user.User;
 import com.jayway.jsonpath.JsonPath;
 
 /** Integration tests for the games: real controller, service, security and MySQL container. */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
-@Transactional // Roll back after each test: tests stay independent
+@IntegrationTest
 class GameIntegrationTest {
 
     private static final String GAMES_URL = "/api/games";

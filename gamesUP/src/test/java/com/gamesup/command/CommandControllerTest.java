@@ -1,12 +1,12 @@
 package com.gamesup.command;
 
-import static com.gamesup.TestDataFactory.COMMAND_ID;
-import static com.gamesup.TestDataFactory.EDITION_ID;
-import static com.gamesup.TestDataFactory.EDITION_PRICE;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.LINE_ID;
-import static com.gamesup.TestDataFactory.LINE_QUANTITY;
-import static com.gamesup.TestDataFactory.USER_ID;
+import static com.gamesup.common.TestDataFactory.COMMAND_ID;
+import static com.gamesup.common.TestDataFactory.EDITION_ID;
+import static com.gamesup.common.TestDataFactory.EDITION_PRICE;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.LINE_ID;
+import static com.gamesup.common.TestDataFactory.LINE_QUANTITY;
+import static com.gamesup.common.TestDataFactory.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;

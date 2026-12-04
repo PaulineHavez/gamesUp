@@ -1,4 +1,4 @@
-package com.gamesup;
+package com.gamesup.common;
 
 import java.math.BigDecimal;
 

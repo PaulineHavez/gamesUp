@@ -1,10 +1,10 @@
 package com.gamesup.game;
 
-import static com.gamesup.TestDataFactory.CATEGORY_ID;
-import static com.gamesup.TestDataFactory.CATEGORY_NAME;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.GAME_ID;
-import static com.gamesup.TestDataFactory.GAME_NAME;
+import static com.gamesup.common.TestDataFactory.CATEGORY_ID;
+import static com.gamesup.common.TestDataFactory.CATEGORY_NAME;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.GAME_ID;
+import static com.gamesup.common.TestDataFactory.GAME_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -27,8 +27,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.gamesup.CurrentHttpRequest;
 import com.gamesup.category.exception.CategoryNotFoundException;
+import com.gamesup.common.CurrentHttpRequest;
 import com.gamesup.game.dto.CreateGameRequest;
 import com.gamesup.game.dto.GameResponse;
 import com.gamesup.game.dto.UpdateGameRequest;

@@ -13,19 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.gamesup.IntegrationTestDataFactory;
-import com.gamesup.TestcontainersConfiguration;
+import com.gamesup.common.IntegrationTest;
+import com.gamesup.common.IntegrationTestDataFactory;
 import com.gamesup.game.Edition;
 import com.gamesup.stock.StockRepository;
 import com.gamesup.user.User;
@@ -36,11 +31,7 @@ import com.jayway.jsonpath.JsonPath;
  * the admin sees all commands and changes their status (payment removes the items from the stock).
  * Real controllers, services, security and MySQL container.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
-@Transactional // Roll back after each test: tests stay independent
+@IntegrationTest
 class CommandIntegrationTest {
 
     private static final String MY_COMMANDS_URL = "/api/me/commands";

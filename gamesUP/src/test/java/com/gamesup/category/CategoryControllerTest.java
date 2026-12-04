@@ -1,9 +1,9 @@
 package com.gamesup.category;
 
-import static com.gamesup.TestDataFactory.CATEGORY_DESCRIPTION;
-import static com.gamesup.TestDataFactory.CATEGORY_ID;
-import static com.gamesup.TestDataFactory.CATEGORY_NAME;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.CATEGORY_DESCRIPTION;
+import static com.gamesup.common.TestDataFactory.CATEGORY_ID;
+import static com.gamesup.common.TestDataFactory.CATEGORY_NAME;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -26,13 +26,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.gamesup.CurrentHttpRequest;
 import com.gamesup.category.dto.CategoryResponse;
 import com.gamesup.category.dto.CreateCategoryRequest;
 import com.gamesup.category.dto.UpdateCategoryRequest;
 import com.gamesup.category.exception.CategoryHasGamesException;
 import com.gamesup.category.exception.CategoryNameAlreadyUsedException;
 import com.gamesup.category.exception.CategoryNotFoundException;
+import com.gamesup.common.CurrentHttpRequest;
 
 @ExtendWith(MockitoExtension.class)
 class CategoryControllerTest {

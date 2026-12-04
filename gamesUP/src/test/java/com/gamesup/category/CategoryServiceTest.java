@@ -1,10 +1,10 @@
 package com.gamesup.category;
 
-import static com.gamesup.TestDataFactory.CATEGORY_DESCRIPTION;
-import static com.gamesup.TestDataFactory.CATEGORY_ID;
-import static com.gamesup.TestDataFactory.CATEGORY_NAME;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.createCategory;
+import static com.gamesup.common.TestDataFactory.CATEGORY_DESCRIPTION;
+import static com.gamesup.common.TestDataFactory.CATEGORY_ID;
+import static com.gamesup.common.TestDataFactory.CATEGORY_NAME;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.createCategory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;

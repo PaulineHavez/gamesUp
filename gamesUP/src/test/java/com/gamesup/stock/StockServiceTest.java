@@ -1,11 +1,11 @@
 package com.gamesup.stock;
 
-import static com.gamesup.TestDataFactory.EDITION_ID;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.OTHER_EDITION_ID;
-import static com.gamesup.TestDataFactory.createEdition;
-import static com.gamesup.TestDataFactory.createOtherEdition;
-import static com.gamesup.TestDataFactory.createStock;
+import static com.gamesup.common.TestDataFactory.EDITION_ID;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.OTHER_EDITION_ID;
+import static com.gamesup.common.TestDataFactory.createEdition;
+import static com.gamesup.common.TestDataFactory.createOtherEdition;
+import static com.gamesup.common.TestDataFactory.createStock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;

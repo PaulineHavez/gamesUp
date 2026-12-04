@@ -1,7 +1,7 @@
 package com.gamesup.security.jwt;
 
-import static com.gamesup.TestDataFactory.USER_EMAIL;
-import static com.gamesup.TestDataFactory.USER_ID;
+import static com.gamesup.common.TestDataFactory.USER_EMAIL;
+import static com.gamesup.common.TestDataFactory.USER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;

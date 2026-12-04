@@ -1,42 +1,36 @@
 package com.gamesup.auth;
 
-import static com.gamesup.TestDataFactory.USER_FIRST_NAME;
-import static com.gamesup.TestDataFactory.USER_LAST_NAME;
-import static com.gamesup.TestDataFactory.USER_PASSWORD;
-import static com.gamesup.TestDataFactory.USER_PHONE;
+import static com.gamesup.common.AuthTestRequests.REFRESH_TOKEN_COOKIE;
+import static com.gamesup.common.AuthTestRequests.loginAndGetRefreshCookie;
+import static com.gamesup.common.AuthTestRequests.performLogin;
+import static com.gamesup.common.AuthTestRequests.performRefresh;
+import static com.gamesup.common.RefreshTokenHashing.sha256Hex;
+import static com.gamesup.common.TestDataFactory.USER_FIRST_NAME;
+import static com.gamesup.common.TestDataFactory.USER_LAST_NAME;
+import static com.gamesup.common.TestDataFactory.USER_PASSWORD;
+import static com.gamesup.common.TestDataFactory.USER_PHONE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gamesup.TestcontainersConfiguration;
-import com.gamesup.auth.dto.LoginRequest;
 import com.gamesup.auth.refresh.RefreshToken;
 import com.gamesup.auth.refresh.RefreshTokenRepository;
+import com.gamesup.common.IntegrationTest;
 import com.gamesup.user.Role;
 import com.gamesup.user.User;
 import com.gamesup.user.UserRepository;
@@ -48,23 +42,15 @@ import jakarta.servlet.http.Cookie;
  * Integration tests for the auth flow: real AuthController, AuthService, JWT and refresh token
  * services, Spring Security and a MySQL container migrated by Flyway. Nothing is mocked.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
-@Transactional // Roll back after each test: tests stay independent
+@IntegrationTest
 class AuthIntegrationTest {
 
-    private static final String COOKIE_NAME = "refresh_token";
     // Not TestDataFactory.USER_EMAIL: the V2 migration already inserts a user with that email, and emails are unique
     private static final String USER_EMAIL = "integration.user@gamesup.com";
     private static final String UNKNOWN_EMAIL = "unknown@gamesup.com";
 
     @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
     @Autowired
     private UserRepository userRepository;
@@ -89,31 +75,11 @@ class AuthIntegrationTest {
         savedUserId = userRepository.save(user).getId();
     }
 
-    /** Sends a login request with the given credentials. */
-    private ResultActions performLogin(String email, String password) throws Exception {
-        return mockMvc.perform(post("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new LoginRequest(email, password))));
-    }
-
-    /** Logs in with the valid user and returns the refresh token cookie set by the server. */
-    private Cookie loginAndGetRefreshCookie() throws Exception {
-        MvcResult result = performLogin(USER_EMAIL, USER_PASSWORD).andReturn();
-        return result.getResponse().getCookie(COOKIE_NAME);
-    }
-
-    /** Sends a refresh request with the given cookie. */
-    private ResultActions performRefresh(Cookie refreshCookie) throws Exception {
-        return mockMvc.perform(post("/api/auth/refresh").cookie(refreshCookie));
-    }
-
     /** Stores a refresh token of the saved user that expired yesterday, and returns its clear value. */
-    private String storeExpiredRefreshToken() throws Exception {
+    private String storeExpiredRefreshToken() {
         String rawToken = "expired-refresh-token";
-        // Same hash as RefreshTokenService: SHA-256 in hexadecimal
-        byte[] digest = MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(StandardCharsets.UTF_8));
         User user = userRepository.findById(savedUserId).orElseThrow();
-        refreshTokenRepository.save(new RefreshToken(HexFormat.of().formatHex(digest), user,
+        refreshTokenRepository.save(new RefreshToken(sha256Hex(rawToken), user,
                 LocalDateTime.now().minusDays(1)));
         return rawToken;
     }
@@ -123,7 +89,7 @@ class AuthIntegrationTest {
     @Test
     void login_shouldReturnValidAccessToken_whenCredentialsAreValid() throws Exception {
         // Act
-        ResultActions response = performLogin(USER_EMAIL, USER_PASSWORD);
+        ResultActions response = performLogin(mockMvc, USER_EMAIL, USER_PASSWORD);
 
         // Assert: the real decoder accepts the token, which carries the user id and role
         MvcResult result = response.andExpect(status().isOk())
@@ -139,34 +105,34 @@ class AuthIntegrationTest {
     @Test
     void login_shouldSetSecureRefreshTokenCookieAndStoreIt_whenCredentialsAreValid() throws Exception {
         // Act
-        ResultActions response = performLogin(USER_EMAIL, USER_PASSWORD);
+        ResultActions response = performLogin(mockMvc, USER_EMAIL, USER_PASSWORD);
 
         // Assert
         response.andExpect(status().isOk())
-                .andExpect(cookie().exists(COOKIE_NAME))
-                .andExpect(cookie().path(COOKIE_NAME, "/api/auth"))
-                .andExpect(cookie().maxAge(COOKIE_NAME, 604800))
-                .andExpect(cookie().secure(COOKIE_NAME, true))
-                .andExpect(cookie().httpOnly(COOKIE_NAME, true))
-                .andExpect(cookie().sameSite(COOKIE_NAME, "Strict"));
+                .andExpect(cookie().exists(REFRESH_TOKEN_COOKIE))
+                .andExpect(cookie().path(REFRESH_TOKEN_COOKIE, "/api/auth"))
+                .andExpect(cookie().maxAge(REFRESH_TOKEN_COOKIE, 604800))
+                .andExpect(cookie().secure(REFRESH_TOKEN_COOKIE, true))
+                .andExpect(cookie().httpOnly(REFRESH_TOKEN_COOKIE, true))
+                .andExpect(cookie().sameSite(REFRESH_TOKEN_COOKIE, "Strict"));
         assertThat(refreshTokenRepository.count()).isEqualTo(1);
     }
 
     @Test
     void login_shouldReturn401_whenPasswordIsWrong() throws Exception {
         // Act
-        ResultActions response = performLogin(USER_EMAIL, "wrongPassword");
+        ResultActions response = performLogin(mockMvc, USER_EMAIL, "wrongPassword");
 
         // Assert
         response.andExpect(status().isUnauthorized())
-                .andExpect(cookie().doesNotExist(COOKIE_NAME));
+                .andExpect(cookie().doesNotExist(REFRESH_TOKEN_COOKIE));
         assertThat(refreshTokenRepository.count()).isZero();
     }
 
     @Test
     void login_shouldReturn401_whenUserDoesNotExist() throws Exception {
         // Act
-        ResultActions response = performLogin(UNKNOWN_EMAIL, USER_PASSWORD);
+        ResultActions response = performLogin(mockMvc, UNKNOWN_EMAIL, USER_PASSWORD);
 
         // Assert
         response.andExpect(status().isUnauthorized());
@@ -175,7 +141,7 @@ class AuthIntegrationTest {
     @Test
     void login_shouldReturn400_whenEmailIsBlank() throws Exception {
         // Act
-        ResultActions response = performLogin("", USER_PASSWORD);
+        ResultActions response = performLogin(mockMvc, "", USER_PASSWORD);
 
         // Assert
         response.andExpect(status().isBadRequest());
@@ -186,16 +152,16 @@ class AuthIntegrationTest {
     @Test
     void refresh_shouldReturnNewAccessTokenAndRotateCookie_whenCookieIsValid() throws Exception {
         // Arrange
-        Cookie refreshCookie = loginAndGetRefreshCookie();
+        Cookie refreshCookie = loginAndGetRefreshCookie(mockMvc, USER_EMAIL, USER_PASSWORD);
 
         // Act
-        ResultActions response = performRefresh(refreshCookie);
+        ResultActions response = performRefresh(mockMvc, refreshCookie);
 
         // Assert
         MvcResult result = response.andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andReturn();
-        Cookie newRefreshCookie = result.getResponse().getCookie(COOKIE_NAME);
+        Cookie newRefreshCookie = result.getResponse().getCookie(REFRESH_TOKEN_COOKIE);
         assertThat(newRefreshCookie).isNotNull();
         assertThat(newRefreshCookie.getValue()).isNotEqualTo(refreshCookie.getValue());
     }
@@ -203,11 +169,11 @@ class AuthIntegrationTest {
     @Test
     void refresh_shouldReturn401_whenTokenIsReused() throws Exception {
         // Arrange
-        Cookie refreshCookie = loginAndGetRefreshCookie();
-        performRefresh(refreshCookie).andExpect(status().isOk());
+        Cookie refreshCookie = loginAndGetRefreshCookie(mockMvc, USER_EMAIL, USER_PASSWORD);
+        performRefresh(mockMvc, refreshCookie).andExpect(status().isOk());
 
         // Act
-        ResultActions response = performRefresh(refreshCookie);
+        ResultActions response = performRefresh(mockMvc, refreshCookie);
 
         // Assert
         response.andExpect(status().isUnauthorized());
@@ -219,7 +185,7 @@ class AuthIntegrationTest {
         String expiredRawToken = storeExpiredRefreshToken();
 
         // Act
-        ResultActions response = performRefresh(new Cookie(COOKIE_NAME, expiredRawToken));
+        ResultActions response = performRefresh(mockMvc, new Cookie(REFRESH_TOKEN_COOKIE, expiredRawToken));
 
         // Assert: no rotation, the user must log in again
         response.andExpect(status().isUnauthorized())
@@ -229,7 +195,7 @@ class AuthIntegrationTest {
     @Test
     void refresh_shouldReturn401_whenTokenIsUnknown() throws Exception {
         // Act
-        ResultActions response = performRefresh(new Cookie(COOKIE_NAME, "unknown-refresh-token"));
+        ResultActions response = performRefresh(mockMvc, new Cookie(REFRESH_TOKEN_COOKIE, "unknown-refresh-token"));
 
         // Assert
         response.andExpect(status().isUnauthorized());
@@ -249,15 +215,15 @@ class AuthIntegrationTest {
     @Test
     void logout_shouldRevokeTokenAndDeleteCookie_whenCookieIsSent() throws Exception {
         // Arrange
-        Cookie refreshCookie = loginAndGetRefreshCookie();
+        Cookie refreshCookie = loginAndGetRefreshCookie(mockMvc, USER_EMAIL, USER_PASSWORD);
 
         // Act
         ResultActions response = mockMvc.perform(post("/api/auth/logout").cookie(refreshCookie));
 
         // Assert: the cookie is deleted and the revoked token can no longer be used
         response.andExpect(status().isNoContent())
-                .andExpect(cookie().maxAge(COOKIE_NAME, 0));
-        performRefresh(refreshCookie).andExpect(status().isUnauthorized());
+                .andExpect(cookie().maxAge(REFRESH_TOKEN_COOKIE, 0));
+        performRefresh(mockMvc, refreshCookie).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -267,6 +233,6 @@ class AuthIntegrationTest {
 
         // Assert
         response.andExpect(status().isNoContent())
-                .andExpect(cookie().maxAge(COOKIE_NAME, 0));
+                .andExpect(cookie().maxAge(REFRESH_TOKEN_COOKIE, 0));
     }
 }

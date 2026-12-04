@@ -1,14 +1,14 @@
 package com.gamesup.note;
 
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.GAME_ID;
-import static com.gamesup.TestDataFactory.NOTE_CONTENT;
-import static com.gamesup.TestDataFactory.NOTE_ID;
-import static com.gamesup.TestDataFactory.OTHER_USER_ID;
-import static com.gamesup.TestDataFactory.USER_ID;
-import static com.gamesup.TestDataFactory.createGame;
-import static com.gamesup.TestDataFactory.createNote;
-import static com.gamesup.TestDataFactory.createUser;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.GAME_ID;
+import static com.gamesup.common.TestDataFactory.NOTE_CONTENT;
+import static com.gamesup.common.TestDataFactory.NOTE_ID;
+import static com.gamesup.common.TestDataFactory.OTHER_USER_ID;
+import static com.gamesup.common.TestDataFactory.USER_ID;
+import static com.gamesup.common.TestDataFactory.createGame;
+import static com.gamesup.common.TestDataFactory.createNote;
+import static com.gamesup.common.TestDataFactory.createUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
