@@ -1,12 +1,12 @@
 package com.gamesup.user;
 
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.USER_EMAIL;
-import static com.gamesup.TestDataFactory.USER_FIRST_NAME;
-import static com.gamesup.TestDataFactory.USER_ID;
-import static com.gamesup.TestDataFactory.USER_LAST_NAME;
-import static com.gamesup.TestDataFactory.USER_PHONE;
-import static com.gamesup.TestDataFactory.createJwt;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.USER_EMAIL;
+import static com.gamesup.common.TestDataFactory.USER_FIRST_NAME;
+import static com.gamesup.common.TestDataFactory.USER_ID;
+import static com.gamesup.common.TestDataFactory.USER_LAST_NAME;
+import static com.gamesup.common.TestDataFactory.USER_PHONE;
+import static com.gamesup.common.TestDataFactory.createJwt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;

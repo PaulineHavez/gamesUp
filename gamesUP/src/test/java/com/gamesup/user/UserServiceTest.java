@@ -1,10 +1,10 @@
 package com.gamesup.user;
 
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.USER_EMAIL;
-import static com.gamesup.TestDataFactory.USER_ID;
-import static com.gamesup.TestDataFactory.USER_PASSWORD;
-import static com.gamesup.TestDataFactory.createUser;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.USER_EMAIL;
+import static com.gamesup.common.TestDataFactory.USER_ID;
+import static com.gamesup.common.TestDataFactory.USER_PASSWORD;
+import static com.gamesup.common.TestDataFactory.createUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;

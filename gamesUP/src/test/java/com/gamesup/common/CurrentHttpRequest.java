@@ -1,4 +1,4 @@
-package com.gamesup;
+package com.gamesup.common;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;

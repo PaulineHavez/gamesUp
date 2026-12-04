@@ -1,8 +1,9 @@
 package com.gamesup.auth.refresh;
 
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.USER_ID;
-import static com.gamesup.TestDataFactory.createUser;
+import static com.gamesup.common.RefreshTokenHashing.sha256Hex;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.USER_ID;
+import static com.gamesup.common.TestDataFactory.createUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -12,12 +13,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
 
@@ -50,16 +47,6 @@ class RefreshTokenServiceTest {
     @BeforeEach
     void setUp() {
         refreshTokenService = new RefreshTokenService(refreshTokenRepository, new RefreshTokenProperties(EXPIRATION));
-    }
-
-    /** Hashes a token like the service does: SHA-256 in hexadecimal. */
-    private static String sha256Hex(String rawToken) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException(exception);
-        }
     }
 
     /** Builds a stored token of the user, not revoked, expiring at the given date. */

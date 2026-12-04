@@ -1,11 +1,11 @@
 package com.gamesup.stock;
 
-import static com.gamesup.TestDataFactory.EDITION_ID;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.OTHER_EDITION_ID;
-import static com.gamesup.TestDataFactory.createEdition;
-import static com.gamesup.TestDataFactory.createOtherEdition;
-import static com.gamesup.TestDataFactory.createStock;
+import static com.gamesup.common.TestDataFactory.EDITION_ID;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.OTHER_EDITION_ID;
+import static com.gamesup.common.TestDataFactory.createEdition;
+import static com.gamesup.common.TestDataFactory.createOtherEdition;
+import static com.gamesup.common.TestDataFactory.createStock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -72,7 +72,7 @@ class StockServiceTest {
         verify(stockRepository).saveAndFlush(savedStock.capture());
         assertThat(savedStock.getValue().getEdition()).isSameAs(edition);
         assertThat(result.quantity()).isEqualTo(10);
-        assertThat(result.status()).isEqualTo(InventoryStatus.AVAILABLE);
+        assertThat(result.status()).isEqualTo(StockStatus.AVAILABLE);
     }
 
     @Test
@@ -88,7 +88,7 @@ class StockServiceTest {
 
         // Assert
         assertThat(result.quantity()).isZero();
-        assertThat(result.status()).isEqualTo(InventoryStatus.UNAVAILABLE);
+        assertThat(result.status()).isEqualTo(StockStatus.UNAVAILABLE);
     }
 
     @Test
@@ -129,7 +129,7 @@ class StockServiceTest {
 
         // Assert
         assertThat(result).isEqualTo(
-                new StockResponse(EDITION_ID, 5, InventoryStatus.AVAILABLE, FIXED_DATE, FIXED_DATE));
+                new StockResponse(EDITION_ID, 5, StockStatus.AVAILABLE, FIXED_DATE, FIXED_DATE));
     }
 
     @Test
@@ -157,7 +157,7 @@ class StockServiceTest {
         // Assert
         verify(stockRepository).flush();
         assertThat(result.quantity()).isEqualTo(8);
-        assertThat(result.status()).isEqualTo(InventoryStatus.AVAILABLE);
+        assertThat(result.status()).isEqualTo(StockStatus.AVAILABLE);
     }
 
     @Test
@@ -172,7 +172,7 @@ class StockServiceTest {
         // Assert
         verify(stockRepository).flush();
         assertThat(result.quantity()).isEqualTo(2);
-        assertThat(result.status()).isEqualTo(InventoryStatus.AVAILABLE);
+        assertThat(result.status()).isEqualTo(StockStatus.AVAILABLE);
     }
 
     @Test
@@ -187,7 +187,7 @@ class StockServiceTest {
         // Assert
         verify(stockRepository).flush();
         assertThat(result.quantity()).isEqualTo(3);
-        assertThat(result.status()).isEqualTo(InventoryStatus.AVAILABLE);
+        assertThat(result.status()).isEqualTo(StockStatus.AVAILABLE);
     }
 
     @Test
@@ -202,7 +202,7 @@ class StockServiceTest {
         // Assert
         verify(stockRepository).flush();
         assertThat(result.quantity()).isZero();
-        assertThat(result.status()).isEqualTo(InventoryStatus.UNAVAILABLE);
+        assertThat(result.status()).isEqualTo(StockStatus.UNAVAILABLE);
     }
 
     @Test
@@ -272,9 +272,9 @@ class StockServiceTest {
 
         // Assert
         assertThat(firstStock.getQuantity()).isEqualTo(3);
-        assertThat(firstStock.getStatus()).isEqualTo(InventoryStatus.AVAILABLE);
+        assertThat(firstStock.getStatus()).isEqualTo(StockStatus.AVAILABLE);
         assertThat(secondStock.getQuantity()).isZero();
-        assertThat(secondStock.getStatus()).isEqualTo(InventoryStatus.UNAVAILABLE);
+        assertThat(secondStock.getStatus()).isEqualTo(StockStatus.UNAVAILABLE);
     }
 
     @Test

@@ -1,7 +1,7 @@
 package com.gamesup.auth;
 
-import static com.gamesup.TestDataFactory.USER_EMAIL;
-import static com.gamesup.TestDataFactory.USER_PASSWORD;
+import static com.gamesup.common.TestDataFactory.USER_EMAIL;
+import static com.gamesup.common.TestDataFactory.USER_PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;

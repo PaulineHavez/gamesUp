@@ -1,10 +1,10 @@
 package com.gamesup.publisher;
 
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.PUBLISHER_ID;
-import static com.gamesup.TestDataFactory.PUBLISHER_NAME;
-import static com.gamesup.TestDataFactory.PUBLISHER_SIRET_NUMBER;
-import static com.gamesup.TestDataFactory.createPublisher;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_ID;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_NAME;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_SIRET_NUMBER;
+import static com.gamesup.common.TestDataFactory.createPublisher;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;

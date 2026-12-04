@@ -1,7 +1,7 @@
 package com.gamesup.stock;
 
-import static com.gamesup.TestDataFactory.EDITION_ID;
-import static com.gamesup.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.EDITION_ID;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -19,7 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.gamesup.CurrentHttpRequest;
+import com.gamesup.common.CurrentHttpRequest;
 import com.gamesup.stock.dto.CreateStockRequest;
 import com.gamesup.stock.dto.StockResponse;
 import com.gamesup.stock.dto.UpdateStockQuantityRequest;
@@ -32,7 +32,7 @@ class StockControllerTest {
 
     private static final int STOCK_QUANTITY = 10;
     private static final StockResponse STOCK_RESPONSE =
-            new StockResponse(EDITION_ID, STOCK_QUANTITY, InventoryStatus.AVAILABLE, FIXED_DATE, FIXED_DATE);
+            new StockResponse(EDITION_ID, STOCK_QUANTITY, StockStatus.AVAILABLE, FIXED_DATE, FIXED_DATE);
 
     @Mock
     private StockService stockService;

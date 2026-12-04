@@ -2,7 +2,7 @@ package com.gamesup.stock.dto;
 
 import java.time.LocalDateTime;
 
-import com.gamesup.stock.InventoryStatus;
+import com.gamesup.stock.StockStatus;
 
 /**
  * editionId is also the stock's id (shared primary key).
@@ -10,7 +10,7 @@ import com.gamesup.stock.InventoryStatus;
 public record StockResponse(
         String editionId,
         int quantity,
-        InventoryStatus status,
+        StockStatus status,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 }

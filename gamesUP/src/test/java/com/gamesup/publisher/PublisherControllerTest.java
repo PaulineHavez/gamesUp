@@ -1,9 +1,9 @@
 package com.gamesup.publisher;
 
-import static com.gamesup.TestDataFactory.FIXED_DATE;
-import static com.gamesup.TestDataFactory.PUBLISHER_ID;
-import static com.gamesup.TestDataFactory.PUBLISHER_NAME;
-import static com.gamesup.TestDataFactory.PUBLISHER_SIRET_NUMBER;
+import static com.gamesup.common.TestDataFactory.FIXED_DATE;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_ID;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_NAME;
+import static com.gamesup.common.TestDataFactory.PUBLISHER_SIRET_NUMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -26,7 +26,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.gamesup.CurrentHttpRequest;
+import com.gamesup.common.CurrentHttpRequest;
 import com.gamesup.publisher.dto.CreatePublisherRequest;
 import com.gamesup.publisher.dto.PublisherResponse;
 import com.gamesup.publisher.dto.UpdatePublisherRequest;

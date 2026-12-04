@@ -1,5 +1,5 @@
 package com.gamesup.stock;
 
-public enum InventoryStatus {
+public enum StockStatus {
     AVAILABLE, UNAVAILABLE
 }
