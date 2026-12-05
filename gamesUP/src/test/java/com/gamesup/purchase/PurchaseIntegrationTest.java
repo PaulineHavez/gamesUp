@@ -1,4 +1,4 @@
-package com.gamesup.command;
+package com.gamesup.purchase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -28,18 +28,18 @@ import com.gamesup.user.User;
 import com.jayway.jsonpath.JsonPath;
 
 /**
- * Integration tests for the commands: the client manages their own commands under /api/me/commands,
- * the admin sees all commands and changes their status (payment removes the items from the stock).
+ * Integration tests for the purchases: the client manages their own purchases under /api/me/purchases,
+ * the admin sees all purchases and changes their status (payment removes the items from the stock).
  * Real controllers, services, security and MySQL container.
  */
 @IntegrationTest
-class CommandIntegrationTest {
+class PurchaseIntegrationTest {
 
-    private static final String MY_COMMANDS_URL = "/api/me/commands";
-    private static final String MY_COMMAND_URL = "/api/me/commands/{id}";
-    private static final String MY_COMMAND_LINES_URL = "/api/me/commands/{commandId}/lines";
-    private static final String MY_COMMAND_LINE_URL = "/api/me/commands/{commandId}/lines/{lineId}";
-    private static final String COMMAND_URL = "/api/commands/{id}";
+    private static final String MY_PURCHASES_URL = "/api/me/purchases";
+    private static final String MY_PURCHASE_URL = "/api/me/purchases/{id}";
+    private static final String MY_PURCHASE_LINES_URL = "/api/me/purchases/{purchaseId}/lines";
+    private static final String MY_PURCHASE_LINE_URL = "/api/me/purchases/{purchaseId}/lines/{lineId}";
+    private static final String PURCHASE_URL = "/api/purchases/{id}";
     private static final int STOCK_QUANTITY = 10;
 
     @Autowired
@@ -52,7 +52,7 @@ class CommandIntegrationTest {
     private IntegrationTestTokens tokens;
 
     @Autowired
-    private CommandRepository commandRepository;
+    private PurchaseRepository purchaseRepository;
 
     @Autowired
     private StockRepository stockRepository;
@@ -74,17 +74,17 @@ class CommandIntegrationTest {
         edition = dataFactory.createEdition();
     }
 
-    /** Sends a command creation of the client with the given JSON body. */
+    /** Sends a purchase creation of the client with the given JSON body. */
     private ResultActions performCreate(String body) throws Exception {
-        return mockMvc.perform(post(MY_COMMANDS_URL)
+        return mockMvc.perform(post(MY_PURCHASES_URL)
                 .header(HttpHeaders.AUTHORIZATION, clientToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
     }
 
-    /** Sends a status change of the command as admin, with the given JSON body. */
-    private ResultActions performUpdateStatusAsAdmin(String commandId, String body) throws Exception {
-        return mockMvc.perform(patch(COMMAND_URL, commandId)
+    /** Sends a status change of the purchase as admin, with the given JSON body. */
+    private ResultActions performUpdateStatusAsAdmin(String purchaseId, String body) throws Exception {
+        return mockMvc.perform(patch(PURCHASE_URL, purchaseId)
                 .header(HttpHeaders.AUTHORIZATION, adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
@@ -112,10 +112,10 @@ class CommandIntegrationTest {
                 .andExpect(jsonPath("$.lines[0].id").isNotEmpty())
                 .andExpect(jsonPath("$.total").value(79.8))
                 .andReturn();
-        String commandId = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+        String purchaseId = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
         assertThat(result.getResponse().getHeader(HttpHeaders.LOCATION))
-                .isEqualTo("http://localhost/api/me/commands/" + commandId);
-        assertThat(commandRepository.findByIdAndUserId(commandId, client.getId())).isPresent();
+                .isEqualTo("http://localhost/api/me/purchases/" + purchaseId);
+        assertThat(purchaseRepository.findByIdAndUserId(purchaseId, client.getId())).isPresent();
     }
 
     @Test
@@ -130,7 +130,7 @@ class CommandIntegrationTest {
     }
 
     @Test
-    void create_shouldReturn400_whenCommandHasNoLine() throws Exception {
+    void create_shouldReturn400_whenPurchaseHasNoLine() throws Exception {
         // Act
         ResultActions response = performCreate("""
                 {"lines": []}
@@ -156,57 +156,57 @@ class CommandIntegrationTest {
     @Test
     void create_shouldReturn401_whenTokenIsMissing() throws Exception {
         // Arrange
-        long commandCountBefore = commandRepository.count();
+        long purchaseCountBefore = purchaseRepository.count();
 
         // Act
-        ResultActions response = mockMvc.perform(post(MY_COMMANDS_URL)
+        ResultActions response = mockMvc.perform(post(MY_PURCHASES_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"lines": [{"editionId": "%s", "quantity": 1}]}
                         """.formatted(edition.getId())));
 
-        // Assert: the request is stopped by security, no command is saved
+        // Assert: the request is stopped by security, no purchase is saved
         response.andExpect(status().isUnauthorized());
-        assertThat(commandRepository.count()).isEqualTo(commandCountBefore);
+        assertThat(purchaseRepository.count()).isEqualTo(purchaseCountBefore);
     }
 
     // ---------- getAll / getById ----------
 
     @Test
-    void getAll_shouldReturnOnlyCommandsOfTokenUser() throws Exception {
+    void getAll_shouldReturnOnlyPurchasesOfTokenUser() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
-        dataFactory.createCommand(otherClient, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
+        dataFactory.createPurchase(otherClient, edition, 1);
 
         // Act
-        ResultActions response = mockMvc.perform(get(MY_COMMANDS_URL).header(HttpHeaders.AUTHORIZATION, clientToken));
+        ResultActions response = mockMvc.perform(get(MY_PURCHASES_URL).header(HttpHeaders.AUTHORIZATION, clientToken));
 
         // Assert
         response.andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].id", contains(command.getId())));
+                .andExpect(jsonPath("$.content[*].id", contains(purchase.getId())));
     }
 
     @Test
-    void getById_shouldReturn200_whenCommandBelongsToTokenUser() throws Exception {
+    void getById_shouldReturn200_whenPurchaseBelongsToTokenUser() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = mockMvc.perform(get(MY_COMMAND_URL, command.getId())
+        ResultActions response = mockMvc.perform(get(MY_PURCHASE_URL, purchase.getId())
                 .header(HttpHeaders.AUTHORIZATION, clientToken));
 
         // Assert
         response.andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(command.getId()));
+                .andExpect(jsonPath("$.id").value(purchase.getId()));
     }
 
     @Test
-    void getById_shouldReturn404_whenCommandBelongsToAnotherUser() throws Exception {
+    void getById_shouldReturn404_whenPurchaseBelongsToAnotherUser() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
-        // Act: 404 and not 403, so the other user does not even learn that the command exists
-        ResultActions response = mockMvc.perform(get(MY_COMMAND_URL, command.getId())
+        // Act: 404 and not 403, so the other user does not even learn that the purchase exists
+        ResultActions response = mockMvc.perform(get(MY_PURCHASE_URL, purchase.getId())
                 .header(HttpHeaders.AUTHORIZATION, otherClientToken));
 
         // Assert
@@ -216,12 +216,12 @@ class CommandIntegrationTest {
     // ---------- lines ----------
 
     @Test
-    void addLine_shouldReturn201WithLineLocation_whenCommandIsNotPaid() throws Exception {
+    void addLine_shouldReturn201WithLineLocation_whenPurchaseIsNotPaid() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = mockMvc.perform(post(MY_COMMAND_LINES_URL, command.getId())
+        ResultActions response = mockMvc.perform(post(MY_PURCHASE_LINES_URL, purchase.getId())
                 .header(HttpHeaders.AUTHORIZATION, clientToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -234,18 +234,18 @@ class CommandIntegrationTest {
                 .andReturn();
         String lineId = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
         assertThat(result.getResponse().getHeader(HttpHeaders.LOCATION))
-                .isEqualTo("http://localhost/api/me/commands/" + command.getId() + "/lines/" + lineId);
-        mockMvc.perform(get(MY_COMMAND_URL, command.getId()).header(HttpHeaders.AUTHORIZATION, clientToken))
+                .isEqualTo("http://localhost/api/me/purchases/" + purchase.getId() + "/lines/" + lineId);
+        mockMvc.perform(get(MY_PURCHASE_URL, purchase.getId()).header(HttpHeaders.AUTHORIZATION, clientToken))
                 .andExpect(jsonPath("$.lines.length()").value(2));
     }
 
     @Test
-    void addLine_shouldReturn409_whenCommandIsPaid() throws Exception {
+    void addLine_shouldReturn409_whenPurchaseIsPaid() throws Exception {
         // Arrange
-        Command command = dataFactory.createPaidCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPaidPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = mockMvc.perform(post(MY_COMMAND_LINES_URL, command.getId())
+        ResultActions response = mockMvc.perform(post(MY_PURCHASE_LINES_URL, purchase.getId())
                 .header(HttpHeaders.AUTHORIZATION, clientToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -257,12 +257,12 @@ class CommandIntegrationTest {
     }
 
     @Test
-    void getLine_shouldReturn404_whenLineIsNotInCommand() throws Exception {
+    void getLine_shouldReturn404_whenLineIsNotInPurchase() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = mockMvc.perform(get(MY_COMMAND_LINE_URL, command.getId(), "unknown-line")
+        ResultActions response = mockMvc.perform(get(MY_PURCHASE_LINE_URL, purchase.getId(), "unknown-line")
                 .header(HttpHeaders.AUTHORIZATION, clientToken));
 
         // Assert
@@ -270,13 +270,13 @@ class CommandIntegrationTest {
     }
 
     @Test
-    void changeLineQuantity_shouldReturn200WithNewTotal_whenCommandIsNotPaid() throws Exception {
+    void changeLineQuantity_shouldReturn200WithNewTotal_whenPurchaseIsNotPaid() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
-        String lineId = command.getLines().get(0).getId();
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
+        String lineId = purchase.getLines().get(0).getId();
 
         // Act
-        ResultActions response = mockMvc.perform(put(MY_COMMAND_LINE_URL, command.getId(), lineId)
+        ResultActions response = mockMvc.perform(put(MY_PURCHASE_LINE_URL, purchase.getId(), lineId)
                 .header(HttpHeaders.AUTHORIZATION, clientToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -290,13 +290,13 @@ class CommandIntegrationTest {
     }
 
     @Test
-    void changeLineQuantity_shouldReturn404_whenCommandBelongsToAnotherUser() throws Exception {
+    void changeLineQuantity_shouldReturn404_whenPurchaseBelongsToAnotherUser() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
-        String lineId = command.getLines().get(0).getId();
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
+        String lineId = purchase.getLines().get(0).getId();
 
         // Act
-        ResultActions response = mockMvc.perform(put(MY_COMMAND_LINE_URL, command.getId(), lineId)
+        ResultActions response = mockMvc.perform(put(MY_PURCHASE_LINE_URL, purchase.getId(), lineId)
                 .header(HttpHeaders.AUTHORIZATION, otherClientToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -305,15 +305,15 @@ class CommandIntegrationTest {
 
         // Assert
         response.andExpect(status().isNotFound());
-        assertThat(command.getLines().get(0).getQuantity()).isEqualTo(1);
+        assertThat(purchase.getLines().get(0).getQuantity()).isEqualTo(1);
     }
 
     @Test
-    void removeLine_shouldReturn204_whenCommandHasOtherLines() throws Exception {
+    void removeLine_shouldReturn204_whenPurchaseHasOtherLines() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
-        String firstLineId = command.getLines().get(0).getId();
-        mockMvc.perform(post(MY_COMMAND_LINES_URL, command.getId())
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
+        String firstLineId = purchase.getLines().get(0).getId();
+        mockMvc.perform(post(MY_PURCHASE_LINES_URL, purchase.getId())
                         .header(HttpHeaders.AUTHORIZATION, clientToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -322,12 +322,12 @@ class CommandIntegrationTest {
                 .andExpect(status().isCreated());
 
         // Act
-        ResultActions response = mockMvc.perform(delete(MY_COMMAND_LINE_URL, command.getId(), firstLineId)
+        ResultActions response = mockMvc.perform(delete(MY_PURCHASE_LINE_URL, purchase.getId(), firstLineId)
                 .header(HttpHeaders.AUTHORIZATION, clientToken));
 
         // Assert
         response.andExpect(status().isNoContent());
-        mockMvc.perform(get(MY_COMMAND_URL, command.getId()).header(HttpHeaders.AUTHORIZATION, clientToken))
+        mockMvc.perform(get(MY_PURCHASE_URL, purchase.getId()).header(HttpHeaders.AUTHORIZATION, clientToken))
                 .andExpect(jsonPath("$.lines.length()").value(1))
                 .andExpect(jsonPath("$.lines[0].quantity").value(2));
     }
@@ -335,11 +335,11 @@ class CommandIntegrationTest {
     @Test
     void removeLine_shouldReturn409_whenItIsTheLastLine() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
-        String lineId = command.getLines().get(0).getId();
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
+        String lineId = purchase.getLines().get(0).getId();
 
         // Act
-        ResultActions response = mockMvc.perform(delete(MY_COMMAND_LINE_URL, command.getId(), lineId)
+        ResultActions response = mockMvc.perform(delete(MY_PURCHASE_LINE_URL, purchase.getId(), lineId)
                 .header(HttpHeaders.AUTHORIZATION, clientToken));
 
         // Assert
@@ -351,24 +351,24 @@ class CommandIntegrationTest {
     @Test
     void getAll_shouldReturn403_whenUserIsClient() throws Exception {
         // Act
-        ResultActions response = mockMvc.perform(get("/api/commands").header(HttpHeaders.AUTHORIZATION, clientToken));
+        ResultActions response = mockMvc.perform(get("/api/purchases").header(HttpHeaders.AUTHORIZATION, clientToken));
 
         // Assert
         response.andExpect(status().isForbidden());
     }
 
     @Test
-    void getByUser_shouldReturnCommandsOfUser_whenUserIsAdmin() throws Exception {
+    void getByUser_shouldReturnPurchasesOfUser_whenUserIsAdmin() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = mockMvc.perform(get("/api/users/{userId}/commands", client.getId())
+        ResultActions response = mockMvc.perform(get("/api/users/{userId}/purchases", client.getId())
                 .header(HttpHeaders.AUTHORIZATION, adminToken));
 
         // Assert
         response.andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].id", contains(command.getId())));
+                .andExpect(jsonPath("$.content[*].id", contains(purchase.getId())));
     }
 
     // ---------- admin: updateStatus ----------
@@ -377,10 +377,10 @@ class CommandIntegrationTest {
     void updateStatus_shouldMarkPaidAndRemoveItemsFromStock_whenStockIsSufficient() throws Exception {
         // Arrange
         dataFactory.createStock(edition, STOCK_QUANTITY);
-        Command command = dataFactory.createCommand(client, edition, 3);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 3);
 
         // Act
-        ResultActions response = performUpdateStatusAsAdmin(command.getId(), """
+        ResultActions response = performUpdateStatusAsAdmin(purchase.getId(), """
                 {"paid": true}
                 """);
 
@@ -394,13 +394,13 @@ class CommandIntegrationTest {
     void updateStatus_shouldRemoveItemsOnlyOnce_whenPaymentIsRepeated() throws Exception {
         // Arrange
         dataFactory.createStock(edition, STOCK_QUANTITY);
-        Command command = dataFactory.createCommand(client, edition, 3);
-        performUpdateStatusAsAdmin(command.getId(), """
+        Purchase purchase = dataFactory.createPurchase(client, edition, 3);
+        performUpdateStatusAsAdmin(purchase.getId(), """
                 {"paid": true}
                 """).andExpect(status().isOk());
 
         // Act
-        ResultActions response = performUpdateStatusAsAdmin(command.getId(), """
+        ResultActions response = performUpdateStatusAsAdmin(purchase.getId(), """
                 {"paid": true}
                 """);
 
@@ -413,26 +413,26 @@ class CommandIntegrationTest {
     void updateStatus_shouldReturn409AndKeepStock_whenStockIsInsufficient() throws Exception {
         // Arrange
         dataFactory.createStock(edition, 2);
-        Command command = dataFactory.createCommand(client, edition, 3);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 3);
 
         // Act
-        ResultActions response = performUpdateStatusAsAdmin(command.getId(), """
+        ResultActions response = performUpdateStatusAsAdmin(purchase.getId(), """
                 {"paid": true}
                 """);
 
-        // Assert: nothing is changed, neither the stock nor the command
+        // Assert: nothing is changed, neither the stock nor the purchase
         response.andExpect(status().isConflict());
         assertThat(findStoredStockQuantity()).isEqualTo(2);
-        assertThat(command.isPaid()).isFalse();
+        assertThat(purchase.isPaid()).isFalse();
     }
 
     @Test
-    void updateStatus_shouldReturn409_whenDeliveryIsRequestedForUnpaidCommand() throws Exception {
+    void updateStatus_shouldReturn409_whenDeliveryIsRequestedForUnpaidPurchase() throws Exception {
         // Arrange
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = performUpdateStatusAsAdmin(command.getId(), """
+        ResultActions response = performUpdateStatusAsAdmin(purchase.getId(), """
                 {"delivered": true}
                 """);
 
@@ -444,10 +444,10 @@ class CommandIntegrationTest {
     void updateStatus_shouldPayThenDeliver_whenBothAreRequested() throws Exception {
         // Arrange
         dataFactory.createStock(edition, STOCK_QUANTITY);
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = performUpdateStatusAsAdmin(command.getId(), """
+        ResultActions response = performUpdateStatusAsAdmin(purchase.getId(), """
                 {"paid": true, "delivered": true}
                 """);
 
@@ -460,10 +460,10 @@ class CommandIntegrationTest {
     @Test
     void updateStatus_shouldReturn400_whenPaidIsSetToFalse() throws Exception {
         // Arrange
-        Command command = dataFactory.createPaidCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPaidPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = performUpdateStatusAsAdmin(command.getId(), """
+        ResultActions response = performUpdateStatusAsAdmin(purchase.getId(), """
                 {"paid": false}
                 """);
 
@@ -473,13 +473,13 @@ class CommandIntegrationTest {
     }
 
     @Test
-    void updateStatus_shouldReturn403AndKeepStock_whenClientTriesToMarkItsCommandAsPaid() throws Exception {
+    void updateStatus_shouldReturn403AndKeepStock_whenClientTriesToMarkItsPurchaseAsPaid() throws Exception {
         // Arrange: enough stock, so the payment would succeed if security let the client through
         dataFactory.createStock(edition, STOCK_QUANTITY);
-        Command command = dataFactory.createCommand(client, edition, 1);
+        Purchase purchase = dataFactory.createPurchase(client, edition, 1);
 
         // Act
-        ResultActions response = mockMvc.perform(patch(COMMAND_URL, command.getId())
+        ResultActions response = mockMvc.perform(patch(PURCHASE_URL, purchase.getId())
                 .header(HttpHeaders.AUTHORIZATION, clientToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -488,7 +488,7 @@ class CommandIntegrationTest {
 
         // Assert
         response.andExpect(status().isForbidden());
-        assertThat(command.isPaid()).isFalse();
+        assertThat(purchase.isPaid()).isFalse();
         assertThat(findStoredStockQuantity()).isEqualTo(STOCK_QUANTITY);
     }
 }

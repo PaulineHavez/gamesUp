@@ -83,8 +83,8 @@ public class UserService {
     }
 
     /**
-     * A user is never deleted, only anonymized: their commands must be kept
-     * (order history), and commands.user_id has no ON DELETE CASCADE.
+     * A user is never deleted, only anonymized: their purchases must be kept
+     * (order history), and purchases.user_id has no ON DELETE CASCADE.
      */
     @Transactional
     public void anonymize(String id) {
@@ -102,7 +102,7 @@ public class UserService {
         }
     }
 
-    /** Loads the entity for other services (e.g. CommandService); never returned by the API. */
+    /** Loads the entity for other services (e.g. PurchaseService); never returned by the API. */
     @Transactional(readOnly = true)
     public User findUserOrThrow(String id) {
         return userRepository.findById(id)

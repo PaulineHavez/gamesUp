@@ -34,7 +34,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-import com.gamesup.command.CommandLineRepository;
+import com.gamesup.purchase.PurchaseLineRepository;
 import com.gamesup.game.dto.CreateEditionRequest;
 import com.gamesup.game.dto.EditionResponse;
 import com.gamesup.game.dto.UpdateEditionRequest;
@@ -59,7 +59,7 @@ class EditionServiceTest {
     private PublisherService publisherService;
 
     @Mock
-    private CommandLineRepository commandLineRepository;
+    private PurchaseLineRepository purchaseLineRepository;
 
     // Real mapper: it has no dependency, so the tests also check the actual mapping
     private final EditionMapper editionMapper = new EditionMapper();
@@ -69,7 +69,7 @@ class EditionServiceTest {
     @BeforeEach
     void setUp() {
         editionService = new EditionService(editionRepository, editionMapper, gameService,
-                publisherService, commandLineRepository);
+                publisherService, purchaseLineRepository);
     }
 
     // ---------- create ----------
@@ -389,7 +389,7 @@ class EditionServiceTest {
         // Arrange
         Edition edition = createEdition();
         when(editionRepository.findById(EDITION_ID)).thenReturn(Optional.of(edition));
-        when(commandLineRepository.existsByEditionId(EDITION_ID)).thenReturn(false);
+        when(purchaseLineRepository.existsByEditionId(EDITION_ID)).thenReturn(false);
 
         // Act
         editionService.delete(EDITION_ID);
@@ -402,7 +402,7 @@ class EditionServiceTest {
     void delete_shouldThrowException_whenEditionIsOrdered() {
         // Arrange
         when(editionRepository.findById(EDITION_ID)).thenReturn(Optional.of(createEdition()));
-        when(commandLineRepository.existsByEditionId(EDITION_ID)).thenReturn(true);
+        when(purchaseLineRepository.existsByEditionId(EDITION_ID)).thenReturn(true);
 
         // Act & Assert
         assertThatThrownBy(() -> editionService.delete(EDITION_ID))
@@ -419,7 +419,7 @@ class EditionServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> editionService.delete(EDITION_ID))
                 .isInstanceOf(EditionNotFoundException.class);
-        verify(commandLineRepository, never()).existsByEditionId(anyString());
+        verify(purchaseLineRepository, never()).existsByEditionId(anyString());
         verify(editionRepository, never()).delete(any(Edition.class));
     }
 

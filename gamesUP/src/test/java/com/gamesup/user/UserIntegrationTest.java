@@ -263,7 +263,7 @@ class UserIntegrationTest {
         ResultActions response = mockMvc.perform(delete(USER_URL, client.getId())
                 .header(HttpHeaders.AUTHORIZATION, adminToken));
 
-        // Assert: the row is kept for the commands, but the personal data and the login are gone
+        // Assert: the row is kept for the purchases, but the personal data and the login are gone
         response.andExpect(status().isNoContent());
         User anonymizedUser = userRepository.findById(client.getId()).orElseThrow();
         assertThat(anonymizedUser.getEmail()).isNotEqualTo(CLIENT_EMAIL);

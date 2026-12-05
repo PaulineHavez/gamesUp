@@ -138,7 +138,7 @@ public class User {
 
     /**
      * Erases the personal data (GDPR right to erasure) while keeping the row, so that the
-     * user's commands and notes stay consistent. The email stays unique thanks to the id.
+     * user's purchases and notes stay consistent. The email stays unique thanks to the id.
      *
      * @param replacementPassword stored password that nobody knows, so the account can no
      *        longer log in; generated (and later hashed) by UserService

@@ -9,8 +9,8 @@ import com.gamesup.author.Author;
 import com.gamesup.author.AuthorRepository;
 import com.gamesup.category.Category;
 import com.gamesup.category.CategoryRepository;
-import com.gamesup.command.Command;
-import com.gamesup.command.CommandRepository;
+import com.gamesup.purchase.Purchase;
+import com.gamesup.purchase.PurchaseRepository;
 import com.gamesup.game.Edition;
 import com.gamesup.game.EditionRepository;
 import com.gamesup.game.Game;
@@ -60,14 +60,14 @@ public class IntegrationTestDataFactory {
     private final EditionRepository editionRepository;
     private final StockRepository stockRepository;
     private final AuthorRepository authorRepository;
-    private final CommandRepository commandRepository;
+    private final PurchaseRepository purchaseRepository;
     private final NoteRepository noteRepository;
 
     public IntegrationTestDataFactory(UserRepository userRepository, PasswordEncoder passwordEncoder,
             CategoryRepository categoryRepository, GameRepository gameRepository,
             PublisherRepository publisherRepository, EditionRepository editionRepository,
             StockRepository stockRepository, AuthorRepository authorRepository,
-            CommandRepository commandRepository, NoteRepository noteRepository) {
+            PurchaseRepository purchaseRepository, NoteRepository noteRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.categoryRepository = categoryRepository;
@@ -76,7 +76,7 @@ public class IntegrationTestDataFactory {
         this.editionRepository = editionRepository;
         this.stockRepository = stockRepository;
         this.authorRepository = authorRepository;
-        this.commandRepository = commandRepository;
+        this.purchaseRepository = purchaseRepository;
         this.noteRepository = noteRepository;
     }
 
@@ -144,21 +144,21 @@ public class IntegrationTestDataFactory {
         return authorRepository.save(new Author(null, AUTHOR_NAME, null, null));
     }
 
-    // ---------- commands and notes ----------
+    // ---------- purchases and notes ----------
 
-    /** Saves an unpaid command of the user with one line: a command always has at least one line. */
-    public Command createCommand(User user, Edition edition, int quantity) {
-        Command command = new Command(null, false, false, false, user, null, null);
-        command.newLine(edition, quantity);
-        return commandRepository.save(command);
+    /** Saves an unpaid purchase of the user with one line: a purchase always has at least one line. */
+    public Purchase createPurchase(User user, Edition edition, int quantity) {
+        Purchase purchase = new Purchase(null, false, false, false, user, null, null);
+        purchase.newLine(edition, quantity);
+        return purchaseRepository.save(purchase);
     }
 
-    /** Saves a paid command of the user with one line. */
-    public Command createPaidCommand(User user, Edition edition, int quantity) {
-        Command command = new Command(null, false, false, false, user, null, null);
-        command.newLine(edition, quantity);
-        command.markAsPaid();
-        return commandRepository.save(command);
+    /** Saves a paid purchase of the user with one line. */
+    public Purchase createPaidPurchase(User user, Edition edition, int quantity) {
+        Purchase purchase = new Purchase(null, false, false, false, user, null, null);
+        purchase.newLine(edition, quantity);
+        purchase.markAsPaid();
+        return purchaseRepository.save(purchase);
     }
 
     public Note createNote(User user, Game game) {
