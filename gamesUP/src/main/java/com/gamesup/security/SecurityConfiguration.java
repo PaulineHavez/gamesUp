@@ -76,8 +76,8 @@ public class SecurityConfiguration {
 
                 // Reserve any other catalog change (POST, PUT, DELETE) to admins
                 .requestMatchers(CATALOG_PATHS).hasRole(ADMIN)
-                // Reserve the routes by id to admins: users, all commands, note moderation
-                .requestMatchers("/api/users/**", "/api/commands/**", "/api/notes/**").hasRole(ADMIN)
+                // Reserve the routes by id to admins: users, all purchases, note moderation
+                .requestMatchers("/api/users/**", "/api/purchases/**", "/api/notes/**").hasRole(ADMIN)
 
                 // Deny by default: everything else needs a valid token
                 .anyRequest().authenticated();

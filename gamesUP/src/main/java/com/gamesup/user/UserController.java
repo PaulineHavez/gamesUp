@@ -67,7 +67,7 @@ public class UserController {
 
     /**
      * Does not remove the user: their personal data is anonymized and
-     * their commands and notes are kept. Answers 204 like a deletion.
+     * their purchases and notes are kept. Answers 204 like a deletion.
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

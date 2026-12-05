@@ -1,4 +1,4 @@
-package com.gamesup.command.dto;
+package com.gamesup.purchase.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 /**
  * unitPrice is the edition price when the line was created; total = unitPrice x quantity.
  */
-public record CommandLineResponse(
+public record PurchaseLineResponse(
         String id,
         String editionId,
         int quantity,

@@ -201,7 +201,7 @@ class EditionIntegrationTest {
     void delete_shouldReturn409_whenEditionWasOrdered() throws Exception {
         // Arrange
         Edition edition = dataFactory.createEdition(game, publisher, EDITION_EAN);
-        dataFactory.createCommand(dataFactory.createClient(), edition, 1);
+        dataFactory.createPurchase(dataFactory.createClient(), edition, 1);
 
         // Act
         ResultActions response = mockMvc.perform(delete(EDITION_URL, edition.getId())

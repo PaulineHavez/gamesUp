@@ -33,7 +33,7 @@ import org.springframework.data.domain.Pageable;
 import com.gamesup.category.Category;
 import com.gamesup.category.CategoryService;
 import com.gamesup.category.exception.CategoryNotFoundException;
-import com.gamesup.command.CommandLineRepository;
+import com.gamesup.purchase.PurchaseLineRepository;
 import com.gamesup.game.dto.CreateGameRequest;
 import com.gamesup.game.dto.GameResponse;
 import com.gamesup.game.dto.UpdateGameRequest;
@@ -50,7 +50,7 @@ class GameServiceTest {
     private CategoryService categoryService;
 
     @Mock
-    private CommandLineRepository commandLineRepository;
+    private PurchaseLineRepository purchaseLineRepository;
 
     // Real mapper: it has no dependency, so the tests also check the actual mapping
     private final GameMapper gameMapper = new GameMapper();
@@ -59,7 +59,7 @@ class GameServiceTest {
 
     @BeforeEach
     void setUp() {
-        gameService = new GameService(gameRepository, gameMapper, categoryService, commandLineRepository);
+        gameService = new GameService(gameRepository, gameMapper, categoryService, purchaseLineRepository);
     }
 
     // ---------- create ----------
@@ -294,7 +294,7 @@ class GameServiceTest {
         // Arrange
         Game game = createGame();
         when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
-        when(commandLineRepository.existsByEditionGameId(GAME_ID)).thenReturn(false);
+        when(purchaseLineRepository.existsByEditionGameId(GAME_ID)).thenReturn(false);
 
         // Act
         gameService.delete(GAME_ID);
@@ -307,7 +307,7 @@ class GameServiceTest {
     void delete_shouldThrowException_whenAnEditionIsOrdered() {
         // Arrange
         when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(createGame()));
-        when(commandLineRepository.existsByEditionGameId(GAME_ID)).thenReturn(true);
+        when(purchaseLineRepository.existsByEditionGameId(GAME_ID)).thenReturn(true);
 
         // Act & Assert
         assertThatThrownBy(() -> gameService.delete(GAME_ID))
@@ -324,7 +324,7 @@ class GameServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> gameService.delete(GAME_ID))
                 .isInstanceOf(GameNotFoundException.class);
-        verify(commandLineRepository, never()).existsByEditionGameId(anyString());
+        verify(purchaseLineRepository, never()).existsByEditionGameId(anyString());
         verify(gameRepository, never()).delete(any(Game.class));
     }
 

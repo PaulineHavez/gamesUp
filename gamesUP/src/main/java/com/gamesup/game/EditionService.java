@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.gamesup.command.CommandLineRepository;
+import com.gamesup.purchase.PurchaseLineRepository;
 import com.gamesup.game.dto.CreateEditionRequest;
 import com.gamesup.game.dto.EditionResponse;
 import com.gamesup.game.dto.UpdateEditionRequest;
@@ -24,16 +24,16 @@ public class EditionService {
     private final EditionMapper editionMapper;
     private final GameService gameService;
     private final PublisherService publisherService;
-    private final CommandLineRepository commandLineRepository;
+    private final PurchaseLineRepository purchaseLineRepository;
 
     public EditionService(EditionRepository editionRepository, EditionMapper editionMapper,
             GameService gameService, PublisherService publisherService,
-            CommandLineRepository commandLineRepository) {
+            PurchaseLineRepository purchaseLineRepository) {
         this.editionRepository = editionRepository;
         this.editionMapper = editionMapper;
         this.gameService = gameService;
         this.publisherService = publisherService;
-        this.commandLineRepository = commandLineRepository;
+        this.purchaseLineRepository = purchaseLineRepository;
     }
 
     @Transactional
@@ -84,13 +84,13 @@ public class EditionService {
     /**
      * Its stock is removed by the database (ON DELETE CASCADE).
      *
-     * @throws EditionHasOrdersException if the edition is in a command:
+     * @throws EditionHasOrdersException if the edition is in a purchase:
      *         the order history must be kept
      */
     @Transactional
     public void delete(String id) {
         Edition edition = findEditionOrThrow(id);
-        if (commandLineRepository.existsByEditionId(id)) {
+        if (purchaseLineRepository.existsByEditionId(id)) {
             throw new EditionHasOrdersException(id);
         }
         editionRepository.delete(edition);

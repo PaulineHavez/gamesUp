@@ -209,7 +209,7 @@ class GameIntegrationTest {
         // Arrange
         Edition edition = dataFactory.createEdition();
         User client = dataFactory.createClient();
-        dataFactory.createCommand(client, edition, 1);
+        dataFactory.createPurchase(client, edition, 1);
         String gameId = edition.getGame().getId();
 
         // Act

@@ -6,7 +6,7 @@
 
 ## 1. Introduction
 
-GamesUP is a game catalogue application exposed as a REST API (no front end). It lets visitors browse the catalogue (games, editions, categories, authors, publishers), lets clients sign up, log in, manage their profile, post reviews (notes) and place orders (commands), and lets admins manage the catalogue, the stock, the users and the orders. The business needs are described in [businessNeeds.md](businessNeeds.md).
+GamesUP is a game catalogue application exposed as a REST API (no front end). It lets visitors browse the catalogue (games, editions, categories, authors, publishers), lets clients sign up, log in, manage their profile, post reviews (notes) and place orders (purchases), and lets admins manage the catalogue, the stock, the users and the orders. The business needs are described in [businessNeeds.md](businessNeeds.md).
 
 This plan describes why, what, how, when and by whom GamesUP is tested. It is the reference for the existing test suite (unit and integration tests) and for the tests still to write. It is a living document: update it when the scope, the stack or the tooling changes.
 
@@ -25,9 +25,9 @@ This plan describes why, what, how, when and by whom GamesUP is tested. It is th
 
 - Every business feature listed in section 7 has at least one passing automated test, on the success path and on each error path (400, 401, 404, 409 as applicable).
 - Every protected endpoint is tested for **401** (no token) and **403** (wrong role).
-- A user can only read or change their own data through `/api/me/**`; another user's command or note answers **404**.
+- A user can only read or change their own data through `/api/me/**`; another user's purchase or note answers **404**.
 - No sensitive data (password, password hash, refresh token) appears in any API response.
-- Business rules are enforced: unique email / EAN / SIRET / names, stock cannot go negative, a command cannot be paid without lines, cannot be delivered unpaid, cannot be changed once paid, catalogue items in use cannot be deleted.
+- Business rules are enforced: unique email / EAN / SIRET / names, stock cannot go negative, a purchase cannot be paid without lines, cannot be delivered unpaid, cannot be changed once paid, catalogue items in use cannot be deleted.
 - Line coverage of at least **80 %** on the service layer, measured by JaCoCo (see section 10).
 - No regression: the full suite passes before every merge into `main`.
 
@@ -93,7 +93,7 @@ Unless stated otherwise, every feature is tested at two levels: **unit** (`<Clas
 | F04 | Browse the catalogue | CL-04 | High | `Game…`, `Edition…`, `Category…`, `Author…`, `Publisher…` |
 | F05 | Post, update, delete own review | CL-05 | High | `Note…`, `MyNoteControllerTest` |
 | F06 | Read reviews of a game or a user | CL-05 | Medium | `Note…` |
-| F07 | Place an order and manage its lines | CL-06 | High | `Command…`, `MyCommandControllerTest` |
+| F07 | Place an order and manage its lines | CL-06 | High | `Purchase…`, `MyPurchaseControllerTest` |
 | F08 | Manage a wishlist | CL-07 | Medium | **Not implemented — tests TBD** |
 
 **Admin features**
@@ -105,8 +105,8 @@ Unless stated otherwise, every feature is tested at two levels: **unit** (`<Clas
 | F11 | Manage stock | AD-01 | High | `Stock…` |
 | F12 | List and update users, change a role | AD-02 | High | `User…` |
 | F13 | Delete a user (anonymisation) | AD-03 | High | `User…` |
-| F14 | List orders | AD-04 | High | `Command…` |
-| F15 | Pay and deliver an order | AD-04 | High | `Command…` |
+| F14 | List orders | AD-04 | High | `Purchase…` |
+| F15 | Pay and deliver an order | AD-04 | High | `Purchase…` |
 | F16 | Moderate reviews | — | Medium | `Note…` |
 
 **Cross-cutting features**
@@ -124,7 +124,7 @@ Unless stated otherwise, every feature is tested at two levels: **unit** (`<Clas
 
 - **F01, F12** — the email is unique (409).
 - **F02** — wrong credentials give 401; a refresh token can be used only once (rotation); the new access token carries the current role.
-- **F03, F05, F07** — another user's note or command answers 404.
+- **F03, F05, F07** — another user's note or purchase answers 404.
 - **F07, F15** — an order needs at least one line to be paid; it cannot be changed once paid; it cannot be delivered unpaid; paying decreases the stock, and an insufficient stock gives 409.
 - **F09** — the EAN is unique; a game or an edition that has orders cannot be deleted.
 - **F10** — category and publisher names and the SIRET number are unique; a category with games or a publisher with editions cannot be deleted.

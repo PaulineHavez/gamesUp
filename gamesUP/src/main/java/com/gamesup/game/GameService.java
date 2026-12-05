@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gamesup.category.Category;
 import com.gamesup.category.CategoryService;
-import com.gamesup.command.CommandLineRepository;
+import com.gamesup.purchase.PurchaseLineRepository;
 import com.gamesup.game.dto.CreateGameRequest;
 import com.gamesup.game.dto.GameResponse;
 import com.gamesup.game.dto.UpdateGameRequest;
@@ -20,14 +20,14 @@ public class GameService {
     private final GameRepository gameRepository;
     private final GameMapper gameMapper;
     private final CategoryService categoryService;
-    private final CommandLineRepository commandLineRepository;
+    private final PurchaseLineRepository purchaseLineRepository;
 
     public GameService(GameRepository gameRepository, GameMapper gameMapper,
-            CategoryService categoryService, CommandLineRepository commandLineRepository) {
+            CategoryService categoryService, PurchaseLineRepository purchaseLineRepository) {
         this.gameRepository = gameRepository;
         this.gameMapper = gameMapper;
         this.categoryService = categoryService;
-        this.commandLineRepository = commandLineRepository;
+        this.purchaseLineRepository = purchaseLineRepository;
     }
 
     @Transactional
@@ -71,13 +71,13 @@ public class GameService {
      * Its editions, their stock, its notes and its author links are removed by the
      * database (ON DELETE CASCADE).
      *
-     * @throws GameHasOrdersException if one of its editions is in a command:
+     * @throws GameHasOrdersException if one of its editions is in a purchase:
      *         the order history must be kept
      */
     @Transactional
     public void delete(String id) {
         Game game = findGameOrThrow(id);
-        if (commandLineRepository.existsByEditionGameId(id)) {
+        if (purchaseLineRepository.existsByEditionGameId(id)) {
             throw new GameHasOrdersException(id);
         }
         gameRepository.delete(game);

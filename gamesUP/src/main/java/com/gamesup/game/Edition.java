@@ -52,7 +52,7 @@ public class Edition {
      * updatable = false: an edition belongs to one game for good, it cannot be moved to another.
      * Set by the constructor only, with no setter: after the first save Hibernate would silently
      * ignore a new value, while the object in memory would show it until it is reloaded.
-     * No cascade: an edition is referenced by CommandLine and Stock, so it is not a pure composition.
+     * No cascade: an edition is referenced by PurchaseLine and Stock, so it is not a pure composition.
      */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "game_id", nullable = false, updatable = false)

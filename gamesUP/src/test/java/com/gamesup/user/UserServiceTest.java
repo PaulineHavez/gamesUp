@@ -317,7 +317,7 @@ class UserServiceTest {
         assertThat(user.getEmail()).isEqualTo("anonymized-" + USER_ID + "@gamesup.invalid");
         assertThat(user.getPhone()).isNull();
         assertThat(user.getPassword()).isEqualTo("hashed-random-password");
-        // The row is kept: commands and notes still reference it
+        // The row is kept: purchases and notes still reference it
         verify(userRepository, never()).delete(any(User.class));
     }
 
